@@ -78,11 +78,15 @@ To restore a full backup, stop the application, preserve the current volume, and
 
 ## Security and operations
 
-Passwords use salted scrypt hashes. Sessions use random tokens stored as hashes, HTTP-only SameSite cookies, CSRF checks and expiry. Production cookies require HTTPS. Login attempts are rate limited in process. The server validates record relationships and uses SQLite transactions with revision checks to prevent lost updates.
+New passwords use salted scrypt with increased work settings. Existing hashes remain compatible and can be upgraded by changing the password. Sessions use random tokens stored as hashes, HTTP-only SameSite cookies, CSRF checks, an eight-hour maximum lifetime and a 30-minute idle timeout. Production cookies use the Secure and __Host- protections and require HTTPS. Login attempts are limited by IP and account, with bounded concurrent password verification. Password changes are rate limited as well.
+
+The server validates record fields, sizes and relationships and uses SQLite transactions with revision checks to prevent lost updates. Tenant contact and identity values are redacted from new audit snapshots and from audit responses. Older database files and backups may still contain historical sensitive values. Protect them accordingly.
+
+Upgrading from the earlier session schema invalidates existing sessions. Users must sign in again. Back up the database before upgrading and test the upgrade in staging.
 
 The Compose deployment trusts the forwarding header from its private Caddy proxy for login rate limiting. Only set `TRUST_PROXY=1` when the application is reachable exclusively through a trusted proxy that sanitizes forwarding headers.
 
-Before handling real tenant data, arrange encrypted host storage, restricted backups, monitoring, patching, a retention policy and an independent security review. This release has no MFA, external identity provider or automated disaster recovery. Avoid collecting ID numbers unless necessary. Do not expose the app directly to the internet or run multiple replicas against the same SQLite volume.
+Before handling real tenant data, arrange encrypted host storage, restricted backups, monitoring, patching, a retention policy and an independent security review. This release has no MFA, external identity provider or automated disaster recovery. Rate limits are process-local and reset on restart. Add a trusted edge rate limiter and MFA for an internet deployment. Avoid collecting ID numbers unless necessary. Do not expose the app directly to the internet or run multiple replicas against the same SQLite volume.
 
 ## Accounting assumptions
 

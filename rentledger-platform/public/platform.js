@@ -4,7 +4,7 @@ async function api(path,options={}){
  const headers={...(options.body!==undefined?{'Content-Type':'application/json'}:{}),...(csrf?{'X-CSRF-Token':csrf}:{})};
  const r=await fetch(path,{method:options.method||'GET',headers,credentials:'same-origin',body:options.body===undefined?undefined:JSON.stringify(options.body)});
  const value=await r.json();
- if(r.status===401&&path!=='/api/login'&&path!=='/api/session')showLogin();
+ if((r.status===401||(r.status===403&&value.error==='Session expired or CSRF token invalid'))&&path!=='/api/login'&&path!=='/api/session')showLogin();
  if(!r.ok)throw Error(value.error||'Request failed');
  return value;
 }

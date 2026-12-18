@@ -2,20 +2,32 @@ const {DatabaseSync}=require('node:sqlite');
 const crypto=require('node:crypto');
 const fs=require('node:fs');
 const path=require('node:path');
-const {collections,validate,buildAudit}=require('./domain');
+const {collections,validate,buildAudit,redactAudit}=require('./domain');
 const roles=['admin','manager','accountant','viewer'];
 const hashToken=s=>crypto.createHash('sha256').update(s).digest('hex');
 const token=()=>crypto.randomBytes(32).toString('hex');
+const scryptOptions={N:65536,r:8,p:2,maxmem:128*1024*1024};
 function passwordHash(password){
  if(typeof password!=='string'||password.length<12||password.length>256)throw Object.assign(Error('Password must contain 12–256 characters'),{status:400});
  const salt=crypto.randomBytes(16).toString('hex');
- return salt+':'+crypto.scryptSync(password,salt,64).toString('hex');
+ return 'scrypt-v2:'+salt+':'+crypto.scryptSync(password,salt,64,scryptOptions).toString('hex');
+}
+function hashParts(password,stored){
+ if(typeof password!=='string'||password.length>256||typeof stored!=='string')return null;
+ const parts=stored.split(':'),modern=parts[0]==='scrypt-v2';
+ const [salt,hex]=modern?parts.slice(1):parts;
+ if(!/^[a-f0-9]{32}$/.test(salt||'')||!/^[a-f0-9]{128}$/.test(hex||''))return null;
+ return {salt,expected:Buffer.from(hex,'hex'),options:modern?scryptOptions:{}};
 }
 function verifyPassword(password,stored){
- if(typeof password!=='string'||password.length>256||typeof stored!=='string')return false;
- const [salt,hex]=stored.split(':');if(!salt||!hex)return false;
- const actual=crypto.scryptSync(password,salt,64),expected=Buffer.from(hex,'hex');
+ const p=hashParts(password,stored);if(!p)return false;
+ const actual=crypto.scryptSync(password,p.salt,64,p.options),expected=p.expected;
  return actual.length===expected.length&&crypto.timingSafeEqual(actual,expected);
+}
+async function verifyPasswordAsync(password,stored){
+ const p=hashParts(password,stored);if(!p)return false;
+ const actual=await new Promise((resolve,reject)=>crypto.scrypt(password,p.salt,64,p.options,(err,key)=>err?reject(err):resolve(key)));
+ return crypto.timingSafeEqual(actual,p.expected);
 }
 function fail(message,status=400){throw Object.assign(Error(message),{status})}
 function openStore(filename){
@@ -26,12 +38,16 @@ function openStore(filename){
  CREATE TABLE IF NOT EXISTS workspace (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL, settings TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS records (collection TEXT NOT NULL, id TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(collection,id));
  CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL, role TEXT NOT NULL, password TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1);
- CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), csrf TEXT NOT NULL, expires INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), csrf TEXT NOT NULL, expires INTEGER NOT NULL, last_seen INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, time TEXT NOT NULL, actor TEXT NOT NULL, body TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY, dedupe TEXT NOT NULL UNIQUE, time TEXT NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS notification_reads (user_id TEXT NOT NULL REFERENCES users(id), notification_id TEXT NOT NULL REFERENCES notifications(id), PRIMARY KEY(user_id,notification_id));
  CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
  CREATE INDEX IF NOT EXISTS notification_time ON notifications(time);`);
+ if(!db.prepare('PRAGMA table_info(sessions)').all().some(c=>c.name==='last_seen')){
+  db.exec('ALTER TABLE sessions ADD COLUMN last_seen INTEGER NOT NULL DEFAULT 0');
+  db.exec('DELETE FROM sessions');
+ }
  if(!db.prepare('SELECT id FROM workspace WHERE id=1').get())
   db.prepare('INSERT INTO workspace VALUES(1,0,?)').run(JSON.stringify({name:'My Apartments',currency:'KES'}));
  function transaction(fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}
@@ -54,24 +70,37 @@ function openStore(filename){
   if(!email||!password)fail('Set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD to initialize the database');
   createUser({email,password,name:'Administrator',role:'admin'});
  }
+ function finishLogin(u){
+  const raw=token(),csrf=token(),now=Date.now(),expires=now+8*3600000;
+  db.prepare('DELETE FROM sessions WHERE expires<=? OR last_seen<=?').run(now,now-30*60000);
+  db.prepare('INSERT INTO sessions(token_hash,user_id,csrf,expires,last_seen) VALUES(?,?,?,?,?)').run(hashToken(raw),u.id,csrf,expires,now);
+  return {raw,csrf,user:publicUser(u),expires};
+ }
  function login(email,password){
   const u=db.prepare('SELECT * FROM users WHERE email=?').get(String(email||'').trim().toLowerCase());
   const valid=verifyPassword(password,u?.password||dummyPassword);
   if(!u||!u.enabled||!valid)return null;
-  const raw=token(),csrf=token(),expires=Date.now()+12*3600000;
-  db.prepare('DELETE FROM sessions WHERE expires<?').run(Date.now());
-  db.prepare('INSERT INTO sessions VALUES(?,?,?,?)').run(hashToken(raw),u.id,csrf,expires);
-  return {raw,csrf,user:publicUser(u),expires};
+  return finishLogin(u);
+ }
+ async function loginAsync(email,password){
+  const u=db.prepare('SELECT * FROM users WHERE email=?').get(String(email||'').trim().toLowerCase());
+  const valid=await verifyPasswordAsync(password,u?.password||dummyPassword);
+  if(!u||!u.enabled||!valid)return null;
+  const current=db.prepare('SELECT * FROM users WHERE id=? AND enabled=1').get(u.id);
+  if(!current||current.password!==u.password)return null;
+  return finishLogin(current);
  }
  function session(raw){
   if(!raw||!/^[a-f0-9]{64}$/.test(raw))return null;
-  const row=db.prepare('SELECT u.*,s.csrf FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>? AND u.enabled=1').get(hashToken(raw),Date.now());
+  const now=Date.now(),hash=hashToken(raw);
+  const row=db.prepare('SELECT u.*,s.csrf,s.last_seen FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>? AND s.last_seen>? AND u.enabled=1').get(hash,now,now-30*60000);
+  if(row&&now-row.last_seen>60000)db.prepare('UPDATE sessions SET last_seen=? WHERE token_hash=?').run(now,hash);
   return row?{user:publicUser(row),csrf:row.csrf}:null;
  }
  function logout(raw){if(raw)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(hashToken(raw))}
  function read(){
   const meta=db.prepare('SELECT * FROM workspace WHERE id=1').get();
-  const d={revision:meta.revision,settings:JSON.parse(meta.settings),audit:db.prepare('SELECT body FROM audit ORDER BY id DESC LIMIT 500').all().map(r=>JSON.parse(r.body))};
+  const d={revision:meta.revision,settings:JSON.parse(meta.settings),audit:db.prepare('SELECT body FROM audit ORDER BY id DESC LIMIT 500').all().map(r=>redactAudit(JSON.parse(r.body)))};
   for(const k of collections)d[k]=[];
   for(const r of db.prepare('SELECT collection,body FROM records ORDER BY rowid').all())if(collections.includes(r.collection))d[r.collection].push(JSON.parse(r.body));
   return d;
@@ -95,7 +124,7 @@ function openStore(filename){
    if(settingsChanged&&user.role!=='admin')fail('Only administrators can change settings',403);
    if(!changed.length&&!settingsChanged)return visible;
    next={...old,...Object.fromEntries(changed.map(k=>[k,next[k]])),settings:settingsChanged?next.settings:old.settings};
-   validate(next);
+   try{validate(next)}catch(err){fail(err.message,400)}
    if(!restoring){
     const existing=new Set(old.tenants.map(t=>t.id));
     for(const t of next.tenants)if(!existing.has(t.id)&&['phone','address','emergencyName','emergencyPhone'].some(k=>!String(t[k]||'').trim()))
@@ -119,12 +148,15 @@ function openStore(filename){
  }
  function scan(){
   const d=read(),now=new Date(),day=now.toISOString().slice(0,10),month=day.slice(0,7);
+  const units=new Map(d.units.map(u=>[u.id,u.name])),paidByLease=new Map();
+  for(const p of d.payments)if((!p.kind||p.kind==='Rent')&&(p.period||p.date.slice(0,7))===month)
+   paidByLease.set(p.leaseId,(paidByLease.get(p.leaseId)||0)+p.amount);
   for(const l of d.leases.filter(x=>x.status==='Active')){
    const days=Math.round((Date.parse(l.end)-Date.parse(day))/86400000);
-   if(days>=0&&days<=30)notify('expiry:'+l.id+':'+l.end,'lease','Lease for unit '+(d.units.find(u=>u.id===l.unitId)?.name||'')+' ends on '+l.end+'.');
-   const paid=d.payments.filter(p=>p.leaseId===l.id&&(!p.kind||p.kind==='Rent')&&(p.period||p.date.slice(0,7))===month).reduce((n,p)=>n+p.amount,0);
+   if(days>=0&&days<=30)notify('expiry:'+l.id+':'+l.end,'lease','Lease for unit '+(units.get(l.unitId)||'')+' ends on '+l.end+'.');
+   const paid=paidByLease.get(l.id)||0;
    if(day.slice(8)>='05'&&l.start.slice(0,7)<=month&&l.end.slice(0,7)>=month&&paid<l.rent)
-    notify('due:'+l.id+':'+month,'overdue','Rent remains due for unit '+(d.units.find(u=>u.id===l.unitId)?.name||'')+' for '+month+'.');
+    notify('due:'+l.id+':'+month,'overdue','Rent remains due for unit '+(units.get(l.unitId)||'')+' for '+month+'.');
   }
   for(const m of d.maintenance.filter(x=>x.priority==='High'&&x.status!=='Resolved'))
    notify('urgent:'+m.id,'maintenance','A high-priority maintenance request is open.');
@@ -156,6 +188,6 @@ function openStore(filename){
   const h=passwordHash(newPassword);
   transaction(()=>{db.prepare('UPDATE users SET password=? WHERE id=?').run(h,userId);db.prepare('DELETE FROM sessions WHERE user_id=?').run(userId);securityAudit(u,'Changed password',u)});
  }
- return {db,bootstrap,login,session,logout,read,project,write,scan,notifications,markRead,createUser,securityAudit,listUsers,updateUser,changePassword,close:()=>db.close()};
+ return {db,bootstrap,login,loginAsync,session,logout,read,project,write,scan,notifications,markRead,createUser,securityAudit,listUsers,updateUser,changePassword,close:()=>db.close()};
 }
 module.exports={openStore,roles,passwordHash,verifyPassword};
