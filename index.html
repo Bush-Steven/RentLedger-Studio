@@ -3,49 +3,19 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width, initial-scale=1">
- <meta name="theme-color" content="#e9dfcf">
- <title>Sign in · RentLedger</title>
- <link rel="stylesheet" href="./pages/login.css">
- <link rel="stylesheet" href="./pages/demo.css">
- <script src="./pages/demo-api.js" defer></script>
- <script src="./pages/login.js" defer></script>
+ <title>RentLedger deployment</title>
+ <style>
+  *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3eee5;color:#252b25;font:16px/1.6 system-ui,sans-serif;padding:24px}
+  main{max-width:620px;background:#fffaf2;border:1px solid #d9cdbd;border-radius:24px;padding:clamp(24px,6vw,52px)}
+  .brand{font-size:12px;letter-spacing:.2em;font-weight:700;color:#476459}h1{font:normal clamp(34px,6vw,54px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:20px 0}p{margin:0 0 20px}
+  a{display:inline-block;background:#263e32;color:white;border-radius:24px;padding:10px 19px;text-decoration:none;font-weight:600}a:focus-visible{outline:3px solid #527963;outline-offset:3px}
+ </style>
 </head>
-<body>
- <main class="login-shell">
-  <section class="login-panel" aria-labelledby="loginTitle">
-   <div class="wordmark">
-    <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 33h30M8 33V15L20 6l12 9v18M15 33V21h10v12M12 15l8-6 8 6"/></svg>
-    <span>RENTLEDGER</span>
-   </div>
-   <div class="login-content">
-    <p class="pages-notice">GitHub Pages demo · Browser-only data. Never enter real credentials or tenant information.</p>
-    <div class="demo-choices"><button type="button" data-demo-role="admin">Enter as demo owner</button><button type="button" data-demo-role="manager">Enter as demo manager</button></div>
-    <p class="eyebrow"><span></span> Property workspace</p>
-    <h1 id="loginTitle">Welcome back.</h1>
-    <p class="intro">Sign in to manage your property, tenants and rental records.</p>
-    <form id="signInForm">
-     <label for="email">Email address</label>
-     <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
-     <label for="password">Password</label>
-     <div class="password-wrap">
-      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-      <button type="button" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button>
-     </div>
-     <p id="loginError" class="error" role="alert"></p>
-     <button class="submit" type="submit" id="submitLogin"><span>Sign in</span><span aria-hidden="true">→</span></button>
-    </form>
-    <p class="help">Need access or a password reset? Contact your property owner or administrator.</p>
-   </div>
-   <div class="panel-footer"><span class="lock" aria-hidden="true">◇</span> Secure workspace access</div>
-  </section>
-  <aside class="property-panel" aria-label="RentLedger property management">
-   <div class="property-top"><span>RENTLEDGER STUDIO</span><span>01 / ACCESS</span></div>
-   <div class="property-caption">
-    <p class="eyebrow light"><span></span> Owner &amp; manager portal</p>
-    <h2>Property management,<br>beautifully organized.</h2>
-    <p>One workspace for your apartments, people and finances.</p>
-   </div>
-  </aside>
- </main>
-</body>
+<body><main>
+ <div class="brand">RENTLEDGER</div>
+ <h1>Property management</h1>
+ <p>Access your workspace at the HTTPS address provided by your property administrator.</p>
+ <p>Administrators can deploy the RentLedger server using the production setup guide.</p>
+ <a href="https://github.com/Bush-Steven/RentLedger-Studio/blob/main/rentledger-platform/README.md">Deployment guide</a>
+</main></body>
 </html>

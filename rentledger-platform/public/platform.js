@@ -33,7 +33,7 @@ function platformDecorate(){
  document.querySelectorAll('[data-add]').forEach(b=>b.hidden=!canEdit(b.dataset.add));
  document.querySelectorAll('[data-pay]').forEach(b=>b.hidden=!canEdit('payments'));
  if(page==='settings'&&platformUser?.role!=='admin'){
-  document.querySelectorAll('#settingsForm input,#settingsForm select,#settingsForm button,[data-action="photo"],[data-action="reset-photo"],[data-action="import"],[data-action="clear"]').forEach(b=>b.disabled=true);
+  document.querySelectorAll('#settingsForm input,#settingsForm select,#settingsForm button,[data-action="photo"],[data-action="reset-photo"],[data-action="import"]').forEach(b=>b.disabled=true);
  }
 }
 async function signedIn(result){

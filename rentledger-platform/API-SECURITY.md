@@ -41,4 +41,4 @@ Background notification polling does not extend the idle timeout. The browser se
 
 Use HTTPS through the configured Caddy proxy. Keep the app and database on a private network, protect backups, patch the host and images, and monitor authentication failures at the edge. Rate limits are in process and reset on restart. Add an edge rate limiter for public deployments.
 
-The application lacks MFA and independent penetration testing. Arrange both before using it for sensitive tenant data. The local preview uses known demo credentials and must never be exposed publicly.
+The application lacks MFA and independent penetration testing. Restrict access at the network edge and arrange both before exposing sensitive tenant data. The production entry point requires HTTPS configuration and a persistent database path. The container includes only runtime files.

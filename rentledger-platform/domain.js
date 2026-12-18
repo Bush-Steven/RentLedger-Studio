@@ -21,7 +21,7 @@ function validate(d){
  if(!d || !d.settings || typeof d.settings.name!=='string' || !d.settings.name.trim() || d.settings.name.length>120 || !['KES','USD','GBP','EUR','UGX','TZS','ZAR','NGN','GHS'].includes(d.settings.currency)) throw Error('Invalid settings');
  if(Object.keys(d.settings).some(k=>!['name','currency','heroImage'].includes(k)))throw Error('Unknown setting');
  if(d.settings.heroImage && (typeof d.settings.heroImage!=='string'||d.settings.heroImage.length>2500000||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.settings.heroImage)))throw Error('Invalid property photo');
- const fields={units:['name','type','rent','status'],tenants:['name','phone','email','address','contactPreference','documentType','documentNumber','verification','emergencyName','emergencyPhone','emergencyRelationship','occupation','employer','notes'],leases:['unitId','tenantId','start','end','rent','deposit','status'],payments:['leaseId','amount','date','kind','period','method','reference'],expenses:['description','amount','date','category'],maintenance:['unitId','description','priority','date','status']};
+ const fields={units:['name','type','rent','status'],tenants:['name','phone','email','address','contactPreference','documentType','documentNumber','verification','emergencyName','emergencyPhone','emergencyRelationship','occupation','employer','notes'],leases:['unitId','tenantId','start','end','rent','deposit','status','billingPolicy'],payments:['leaseId','amount','date','kind','period','method','reference'],expenses:['description','amount','date','category'],maintenance:['unitId','description','priority','date','status']};
  let count=0;
  for(const k of collections){
   if(!Array.isArray(d[k])||d[k].length>5000||(count+=d[k].length)>15000)throw Error('Too many or invalid '+k);
@@ -48,6 +48,7 @@ function validate(d){
   if(t.verification&&!['Not verified','Pending','Verified'].includes(t.verification))throw Error('Invalid ID verification status');
  }
  for(const l of d.leases) if(!has('units',l.unitId)||!has('tenants',l.tenantId)||!money(l.rent)||!money(l.deposit)||!date(l.start)||!date(l.end)||l.end<l.start||Date.parse(l.end)-Date.parse(l.start)>100*366*86400000||!['Active','Ended','Pending'].includes(l.status)) throw Error('Invalid lease');
+ for(const l of d.leases)if(l.billingPolicy!==undefined&&!['daily-prorated-v1','full-month-v1'].includes(l.billingPolicy))throw Error('Invalid billing policy');
  const active=d.leases.filter(l=>l.status==='Active');
  if(new Set(active.map(l=>l.unitId)).size!==active.length) throw Error('A unit can have only one active lease');
  const leases=new Map(d.leases.map(l=>[l.id,l]));

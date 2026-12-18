@@ -1,7 +1,12 @@
 node_modules/
-**/data.json
-**/data.json.tmp
+**/data/
+*.sqlite
+*.sqlite-*
 *.backup.json
 rentledger-backup-*.json
 .env
 .env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example

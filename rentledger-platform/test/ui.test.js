@@ -20,7 +20,7 @@ test('browser startup, navigation and role-aware tenant form',async()=>{
   setTimeout,clearTimeout,setInterval:()=>0,clearInterval,structuredClone,Intl,Date,Map,Set,Number,Math,JSON,String,Error,RegExp,Array,Object,console,crypto:require('node:crypto')
  });
  const root=path.join(__dirname,'..','public');
- for(const f of ['platform.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context);
+ for(const f of ['platform.js','billing.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context);
  await new Promise(resolve=>setImmediate(resolve));
  assert(element('#content').innerHTML.includes('Property<br>at a'));
  assert(element('#content').innerHTML.includes('Contracts &amp; agreements'));

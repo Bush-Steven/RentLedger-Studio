@@ -4,6 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {collections,validate,buildAudit,redactAudit}=require('./domain');
 const {createAgreement}=require('./agreement');
+const {PRORATED,monthlyCharge}=require('./public/billing');
 const roles=['admin','manager','accountant','viewer'];
 const hashToken=s=>crypto.createHash('sha256').update(s).digest('hex');
 const token=()=>crypto.randomBytes(32).toString('hex');
@@ -138,6 +139,24 @@ function openStore(filename){
    if(settingsChanged&&user.role!=='admin')fail('Only administrators can change settings',403);
    if(!changed.length&&!settingsChanged)return visible;
    next={...old,...Object.fromEntries(changed.map(k=>[k,next[k]])),settings:settingsChanged?next.settings:old.settings};
+   if(changed.includes('leases')){
+    const previous=new Map(old.leases.map(l=>[l.id,l]));
+    const ids=new Set(next.leases.map(l=>l.id));
+    if(!restoring&&old.leases.some(l=>l.status!=='Pending'&&!ids.has(l.id)))
+     fail('Active and ended leases must be retained for the financial record',409);
+    next.leases=next.leases.map(l=>{
+     const prior=previous.get(l.id);
+     if(!prior)return {...l,billingPolicy:restoring?(l.billingPolicy||'full-month-v1'):PRORATED};
+     // Preserve the billing rules of existing leases, including records created before versioning.
+     const copy={...l};if(prior.billingPolicy)copy.billingPolicy=prior.billingPolicy;else delete copy.billingPolicy;
+     if(prior.status!=='Pending'&&['unitId','tenantId','start','rent','deposit'].some(k=>copy[k]!==prior[k]))
+      fail('Financial terms of an active or ended lease cannot be changed. Create a new lease for a renewal.',409);
+     if(prior.status!=='Pending'&&copy.status==='Pending'||prior.status==='Ended'&&copy.status!=='Ended')
+      fail('An active or ended lease cannot return to an earlier status',409);
+     if(prior.status==='Ended'&&copy.end!==prior.end)fail('An ended lease cannot be changed',409);
+     return copy;
+    });
+   }
    try{validate(next)}catch(err){fail(err.message,400)}
    if(!restoring){
     const existing=new Set(old.tenants.map(t=>t.id));
@@ -169,7 +188,7 @@ function openStore(filename){
    const days=Math.round((Date.parse(l.end)-Date.parse(day))/86400000);
    if(days>=0&&days<=30)notify('expiry:'+l.id+':'+l.end,'lease','Lease for unit '+(units.get(l.unitId)||'')+' ends on '+l.end+'.');
    const paid=paidByLease.get(l.id)||0;
-   if(day.slice(8)>='05'&&l.start.slice(0,7)<=month&&l.end.slice(0,7)>=month&&paid<l.rent)
+   if(day.slice(8)>='05'&&l.start.slice(0,7)<=month&&l.end.slice(0,7)>=month&&paid<monthlyCharge(l,month))
     notify('due:'+l.id+':'+month,'overdue','Rent remains due for unit '+(units.get(l.unitId)||'')+' for '+month+'.');
   }
   for(const m of d.maintenance.filter(x=>x.priority==='High'&&x.status!=='Resolved'))

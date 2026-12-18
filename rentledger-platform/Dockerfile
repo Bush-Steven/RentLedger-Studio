@@ -1,7 +1,8 @@
 FROM node:24-bookworm-slim
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 DATABASE_PATH=/data/rentledger.sqlite
 WORKDIR /app
-COPY --chown=node:node . .
+COPY --chown=node:node package.json server.js store.js domain.js agreement.js backup.js ./
+COPY --chown=node:node public/ ./public/
 RUN mkdir -p /data && chown node:node /data
 USER node
 EXPOSE 3000

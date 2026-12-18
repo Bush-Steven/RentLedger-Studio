@@ -54,7 +54,7 @@ test('Kenya agreement snapshots, access control and paper signing record',async 
  assert.equal(shares[0].token,undefined);
  assert.equal((await call('/api/agreements/'+a.id+'/shares/'+link.id+'/revoke',admin,{})).status,200);
  assert.equal((await open()).status,404);
- const changed=store.read();changed.leases[0].rent=40000;store.write(changed,owner);
+ const changed=store.read();changed.units[0].name='Updated unit name';store.write(changed,owner);
  const saved=await (await call('/api/agreements/'+a.id,admin)).json();
  assert.deepEqual(saved.sections,a.sections);
  const date=new Date().toISOString().slice(0,10);

@@ -36,7 +36,6 @@ async function save(next){
 }
 function navigate(p){page=p;query='';filter='';render();window.scrollTo(0,0)}
 function render(){
- $('#demoBanner').hidden=!data.demo;
  document.body.dataset.view=page;
  const photo=data.settings.heroImage;
  if(photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo))document.documentElement.style.setProperty('--property-photo','url("'+photo+'")');
@@ -125,14 +124,12 @@ function activity(){
 function balance(l,month){
  if(l.status==='Pending'||l.start.slice(0,7)>month)return {charge:0,paid:0,outstanding:0,credit:0};
  const first=l.start.slice(0,7),last=l.end.slice(0,7)<month?l.end.slice(0,7):month;
- const index=s=>Number(s.slice(0,4))*12+Number(s.slice(5,7))-1;
- const count=Math.max(0,index(last)-index(first)+1);
  const receipts=data.payments.filter(p=>p.leaseId===l.id&&(!p.kind||p.kind==='Rent')&&p.date.slice(0,7)<=month);
  const byPeriod=new Map();
  for(const p of receipts){const period=p.period||p.date.slice(0,7);if(period>=first&&period<=last)byPeriod.set(period,(byPeriod.get(period)||0)+p.amount)}
  let applied=0,credit=0;
- for(const amount of byPeriod.values()){applied+=Math.min(amount,l.rent);credit+=Math.max(0,amount-l.rent)}
- return {charge:last===month?l.rent:0,paid:byPeriod.get(month)||0,outstanding:Math.max(0,count*l.rent-applied),credit};
+ for(const [period,amount] of byPeriod){const due=RentLedgerBilling.monthlyCharge(l,period);applied+=Math.min(amount,due);credit+=Math.max(0,amount-due)}
+ return {charge:RentLedgerBilling.monthlyCharge(l,month),paid:byPeriod.get(month)||0,outstanding:Math.max(0,RentLedgerBilling.round(RentLedgerBilling.chargeThrough(l,month)-applied)),credit:RentLedgerBilling.round(credit)};
 }
 function ledger(){
  const month=ledgerMonth||today().slice(0,7);
@@ -142,7 +139,7 @@ function ledger(){
  $('#content').innerHTML=head('Property records','Rent ledger','Monthly charges and payments by lease.')+
  '<div class="metrics">'+metric('Monthly charges',money(total('charge')),month,'leases')+metric('Allocated payments',money(total('paid')),month,'money')+metric('Outstanding',money(total('outstanding')),'Cumulative through selected month','clock')+metric('Overpayments',money(total('credit')),'Unapplied to other months','chart')+'</div>'+
  '<section class="card table-card"><div class="toolbar"><label>Billing month <input id="ledgerMonth" type="month" value="'+month+'"></label></div>'+table(['Unit','Tenant','Charge','Paid for month','Cumulative due','Overpaid',''],rows)+'</section>'+
- '<p class="sub" style="margin-top:14px">Each lease is charged its full monthly rent for every calendar month touched by the lease. Payments are allocated to their selected billing month. Credits remain in that month until you edit the allocation.</p>';
+ '<p class="sub" style="margin-top:14px">New leases use daily proration for partial months. Older leases retain their original full-month billing. Payments are allocated to their selected billing month. Credits remain in that month until you edit the allocation.</p>';
  $('#ledgerMonth').addEventListener('change',e=>{if(e.target.value){ledgerMonth=e.target.value;ledger()}});
 }
 const columns={units:['Unit','Type','Monthly rent','Status'],tenants:['Name','Phone','Email','Emergency contact','ID verification'],leases:['Unit','Tenant','Start','End','Rent','Status'],payments:['Date','Unit','Tenant','Type','Billing month','Amount','Method','Reference'],expenses:['Date','Description','Category','Amount'],maintenance:['Unit','Issue','Priority','Date','Status']};
@@ -249,8 +246,8 @@ async function removeRecord(id){
 function settings(){
  $('#content').innerHTML=head('Workspace','Settings','Configure your property and manage your data.')+
  '<section class="card settings-card"><h2>Property details</h2><form id="settingsForm"><label class="field">Property name<input name="name" required value="'+esc(data.settings.name)+'"></label><label class="field">Currency<select name="currency">'+['KES','USD','GBP','EUR','UGX','TZS','ZAR','NGN','GHS'].map(c=>'<option '+(c===data.settings.currency?'selected':'')+'>'+c+'</option>').join('')+'</select></label><p class="muted">Changing currency changes the display label. Existing amounts stay the same.</p><button class="primary">Save settings</button></form></section>'+
- '<section class="card settings-card"><h2>Property photograph</h2><p class="muted">Choose a photo of your building for the overview backdrop.</p><div class="actions"><button class="secondary" data-action="photo">Choose photo</button><button class="secondary" data-action="reset-photo">Use sample photo</button></div></section>'+
- '<section class="card settings-card"><h2>Data and backups</h2><p class="muted">Download a copy of your records or restore a previously exported backup. Restoring replaces the current workspace. Audit history is retained.</p><div class="actions"><button class="secondary" data-action="export">Export backup</button><button class="secondary" data-action="import">Restore backup</button><button class="danger" data-action="clear">Clear workspace records</button></div></section>';
+ '<section class="card settings-card"><h2>Property photograph</h2><p class="muted">Choose a photo of your building for the overview backdrop.</p><div class="actions"><button class="secondary" data-action="photo">Choose photo</button><button class="secondary" data-action="reset-photo">Reset background</button></div></section>'+
+ '<section class="card settings-card"><h2>Data and backups</h2><p class="muted">Download a copy of your records or restore a previously exported backup. Restoring replaces the current workspace. Audit history is retained.</p><div class="actions"><button class="secondary" data-action="export">Export workspace</button><button class="secondary" data-action="import">Restore workspace</button></div></section>';
  $('#settingsForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=new FormData(e.target),next=structuredClone(data);next.settings={...next.settings,name:String(f.get('name')).trim(),currency:f.get('currency')};
   try{await save(next);toast('Settings saved')}catch(err){toast(err.message)}
@@ -298,11 +295,7 @@ document.addEventListener('click',async e=>{
  if(b.dataset.action==='photo')return $('#photoFile').click();
  if(b.dataset.action==='reset-photo'){
   const next=structuredClone(data);delete next.settings.heroImage;
-  try{await save(next);toast('Sample photo restored')}catch(err){toast(err.message)}return;
- }
- if(b.dataset.action==='clear'&&confirm('Clear all current property records? Audit history will be retained. Export a backup first if needed.')){
-  const next=structuredClone(data);for(const k of Object.keys(schemas))next[k]=[];next.demo=false;next.resetHistory=true;
-  try{await save(next);toast('All records cleared')}catch(err){toast(err.message)}
+  try{await save(next);toast('Default background restored')}catch(err){toast(err.message)}return;
  }
 });
 function searchWorkspace(){

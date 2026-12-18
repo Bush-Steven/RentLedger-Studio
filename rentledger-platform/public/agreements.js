@@ -122,12 +122,13 @@ async function shareAgreement(){
  agreementBody.innerHTML=agreementTools('Share contract')+'<p>Loading sharing options…</p>';
  let links=false;
  try{links=!!(await api('/api/capabilities')).agreementLinks}catch{}
+ if(!links){agreementBody.innerHTML=agreementTools('Share contract')+'<p class="error">Secure link sharing is unavailable. Check the HTTPS server configuration and try again.</p><button class="secondary" data-agreement-preview>Back to contract</button>';return}
  const t=find('tenants',lease(a.leaseId)?.tenantId)||{};
  agreementBody.innerHTML=agreementTools('Share contract')+
-  '<p class="sub">'+(links?'Create a private, expiring link to the saved agreement. Anyone with the link can read it until it expires or is revoked.':'This preview cannot host private links. Download the contract, then attach it to an email or phone message. Use Print / save PDF if you prefer a PDF attachment.')+'</p>'+
+  '<p class="sub">Create a private, expiring link to the saved agreement. Anyone with the link can read it until it expires or is revoked.</p>'+
   '<form id="agreementShareForm" class="agreement-share"><label class="field">Send using<select name="channel"><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="sms">SMS</option></select></label>'+
   '<label class="field">Recipient<input name="recipient" value="'+esc(t.email||'')+'" autocomplete="off" required></label>'+
-  (links?'<label><input type="checkbox" name="consent" required> I understand anyone with this link can view the contract for 72 hours.</label>':'<div class="actions"><button type="button" class="secondary" data-agreement-download>Download contract file</button><button type="button" class="secondary" data-agreement-file-share>Share file from device</button></div>')+
+  '<label><input type="checkbox" name="consent" required> I understand anyone with this link can view the contract for 72 hours.</label>'+
   '<p class="error" id="shareError" role="alert"></p><div class="actions"><button class="primary" type="submit">'+(links?'Create link and prepare message':'Prepare message draft')+'</button><button type="button" class="secondary" data-agreement-preview>Back to contract</button></div></form>'+
   '<div id="shareResult" class="agreement-tools"></div><div id="shareHistory" class="agreement-tools"></div>';
  const form=document.querySelector('#agreementShareForm');

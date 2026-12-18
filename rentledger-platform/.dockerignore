@@ -8,5 +8,3 @@ node_modules
 *.backup.json
 rentledger-backup-*.json
 .git
-preview-server.cjs
-Start-Login-Preview.cmd

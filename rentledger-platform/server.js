@@ -6,7 +6,7 @@ const net=require('node:net');
 const {openStore}=require('./store');
 const PUBLIC=path.join(__dirname,'public');
 const staticFiles=new Map([
- ['/','index.html'],['/index.html','index.html'],['/app.js','app.js'],['/platform.js','platform.js'],
+ ['/','index.html'],['/index.html','index.html'],['/app.js','app.js'],['/platform.js','platform.js'],['/billing.js','billing.js'],
  ['/style.css','style.css'],['/studio.css','studio.css'],['/hero.jpg','hero.jpg'],
  ['/login','login.html'],['/login.html','login.html'],['/login.css','login.css'],['/login.js','login.js']
  ,['/agreements.js','agreements.js'],['/agreement.css','agreement.css'],['/agreement-terms.js','agreement-terms.js']
@@ -20,6 +20,11 @@ function createServer(options={}){
   let origin;try{origin=new URL(env.PUBLIC_ORIGIN)}catch{}
   if(!origin||origin.protocol!=='https:'||origin.origin!==env.PUBLIC_ORIGIN||origin.username||origin.password)
    throw Error('Production requires a canonical HTTPS PUBLIC_ORIGIN without a path');
+  if(!options.store&&(!env.DATABASE_PATH||!path.isAbsolute(env.DATABASE_PATH)||env.DATABASE_PATH===':memory:'))
+   throw Error('Production requires an absolute persistent DATABASE_PATH');
+  if(env.INITIAL_ADMIN_PASSWORD&&(
+   env.INITIAL_ADMIN_PASSWORD.length<16||/LocalPreview|replace-with|change.?me|password/i.test(env.INITIAL_ADMIN_PASSWORD)))
+   throw Error('Production bootstrap password must be unique and at least 16 characters');
  }
  const origins=new Set(env.PUBLIC_ORIGIN?[env.PUBLIC_ORIGIN]:['http://localhost:'+port,'http://127.0.0.1:'+port]);
  const store=options.store||openStore(env.DATABASE_PATH||path.join(__dirname,'data','rentledger.sqlite'));
@@ -76,8 +81,11 @@ function createServer(options={}){
    const url=new URL(req.url,'http://local'),p=url.pathname,method=req.method;
    if(p==='/healthz'&&method==='GET'){store.db.prepare('SELECT 1').get();return json(res,200,{status:'ok'})}
    if(!p.startsWith('/api/')){
+    if((p==='/'||p==='/index.html')&&method==='GET'&&!store.session(getCookie(req),{touch:false})){
+     res.writeHead(303,{Location:'/login','Cache-Control':'no-store'});return res.end();
+    }
     const file=staticFiles.get(p);if(method!=='GET'||!file)return json(res,404,{error:'Not found'});
-    res.writeHead(200,{'Content-Type':mime[file.split('.').pop()],'Cache-Control':'no-cache'});
+    res.writeHead(200,{'Content-Type':mime[file.split('.').pop()],'Cache-Control':file.endsWith('.html')?'no-store':'no-cache'});
     return fs.createReadStream(path.join(PUBLIC,file)).pipe(res);
    }
    if(p==='/api/shared-agreement/open'&&method==='POST'){
@@ -172,7 +180,8 @@ function createServer(options={}){
  return {server,store,port,host:env.HOST||(production?'0.0.0.0':'127.0.0.1')};
 }
 if(require.main===module){
- try{const app=createServer();app.server.listen(app.port,app.host,()=>console.log('RentLedger listening on '+app.host+':'+app.port));
+ process.umask(0o077);
+ try{const app=createServer({env:{...process.env,NODE_ENV:'production'}});app.server.listen(app.port,app.host,()=>console.log('RentLedger listening on '+app.host+':'+app.port));
   for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>app.server.close(()=>process.exit(0)));
  }catch(e){console.error(e.message);process.exitCode=1}
 }

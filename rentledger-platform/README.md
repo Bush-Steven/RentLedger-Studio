@@ -1,117 +1,43 @@
-# RentLedger Platform
+# RentLedger production deployment
 
-A single-property, multi-user rental management application. The architectural dashboard includes units, tenants, leases, rent ledgers, payments, expenses, maintenance, statements, analytics and an audit log. SQLite stores records and accounts on the server.
-
-## Windows live preview
-
-With Node.js 24 or newer installed, double-click `Start-Login-Preview.cmd` in this folder. Keep the window open and visit http://127.0.0.1:3217/login.
-
-The preview server creates an in-memory workspace and two demonstration accounts.
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Owner | owner@rentledger.test | LocalPreviewOwner2026! |
-| Manager | manager@rentledger.test | LocalPreviewManager2026! |
-
-The preview listens only on the local computer. Records reset when it stops. Use the regular server and a persistent database for actual property records. The preview credentials must never be used for production.
-
-## Local development
-
-Use Node.js 24 or newer. No third-party npm packages are required.
-
-PowerShell example
-
-```powershell
-$env:INITIAL_ADMIN_EMAIL = "admin@example.com"
-$env:INITIAL_ADMIN_PASSWORD = "replace-with-a-unique-long-password"
-npm start
-```
-
-Open http://localhost:3000/login to access the owner and manager sign-in page. The first startup creates the administrator (owner) and an empty property workspace. Set property details in Settings. The bootstrap credentials are ignored once any user exists. Remove the environment variables after initial setup.
-
-To give a manager access, sign in as the owner, open Account, select Manage team accounts, and create an account with the manager role. Both roles use the same sign-in page and receive permissions from their assigned account.
-
-For other shells, set the equivalent environment variables before starting. Set `DATABASE_PATH`, `PORT` and `HOST` to override local defaults.
+RentLedger is a single-property rental management server for units, tenants, leases, payments, expenses, maintenance, agreements and audit records. The server stores records in SQLite. The application requires Node.js 24 or newer, or Docker with Compose.
 
 ## Deploy with Docker Compose
 
-1. Provision a host with Docker Compose, a public domain pointing to it, and inbound ports 80 and 443 available.
-2. Copy `.env.example` to `.env`. Set `DOMAIN`, `INITIAL_ADMIN_EMAIL` and a unique `INITIAL_ADMIN_PASSWORD` of at least 12 characters. Keep this file private.
-3. Run `docker compose up -d --build`.
-4. Open `https://YOUR_DOMAIN` and sign in. Caddy obtains TLS certificates when DNS and ports are configured correctly.
-5. Remove the bootstrap password from `.env` after initialization and recreate the app with `docker compose up -d --force-recreate app`. Use Account to create team accounts and change the initial password.
+1. Provision one Linux host with Docker Compose, persistent storage and a public domain. Point the domain's DNS to the host and allow inbound TCP ports 80 and 443. Restrict SSH to trusted administrators.
+2. Copy `.env.example` to `.env`. Set `DOMAIN` to the domain only, for example `rent.yourcompany.co.ke`. Set `INITIAL_ADMIN_EMAIL` to your own email and `INITIAL_ADMIN_PASSWORD` to a unique password of at least 16 characters. Keep `.env` private and outside version control.
+3. Run `docker compose up -d --build` from this directory. Check `docker compose ps` and `docker compose logs app caddy`. Caddy obtains HTTPS certificates when DNS and ports are configured.
+4. Open `https://YOUR_DOMAIN/login` and sign in with the owner account. Set the property name and currency in Settings. Add units and tenants, then create leases. Create manager accounts under Account → Manage team accounts.
+5. Remove the initial email and password from `.env` after successful setup and run `docker compose up -d --force-recreate app`. The existing account and records remain in the persistent volume.
 
-The app runs behind Caddy and is not directly exposed. The named volume `app_data` holds the database. Preserve it during upgrades. This deployment supports one app replica on one host.
+The app port is private to the Compose network. The named `app_data` volume contains the database. Keep one app replica per volume. Never use `docker compose down -v` on a live installation.
 
-## Roles
+## Run behind an existing HTTPS proxy
 
-| Role | Access |
-| --- | --- |
-| Admin | All records, settings, backups and team accounts |
-| Manager | Manage property records and view audit history |
-| Accountant | Manage payments and expenses, read financial records and tenant names |
-| Viewer | Read dashboards and records with tenant details limited to names |
+Install Node.js 24 or newer. Set `PUBLIC_ORIGIN` to the exact HTTPS origin with no path or trailing slash, `DATABASE_PATH` to an absolute persistent file path, `HOST` to a private interface, and `PORT` as needed. Set the initial admin credentials only for the first startup, then run `npm start`. The entry point always enforces production mode. Terminate TLS at your trusted proxy and forward to the private application port. Set `TRUST_PROXY=1` only if the app is reachable exclusively through a trusted proxy that sanitizes forwarding headers. Remove bootstrap credentials from the environment after initialization.
 
-Admins manage accounts from the Account button. Password changes revoke existing sessions. Account creation and changes are audited. Admins should share temporary passwords through a secure channel.
+## Operations
 
-## Kenya tenancy agreements
+- Run `npm test` before deployment and upgrades. Back up and test upgrades in staging first.
+- Take a complete online backup with `docker compose exec app node backup.js /data/backup-YYYY-MM-DD.sqlite`, then copy it off-host with `docker compose cp app:/data/backup-YYYY-MM-DD.sqlite ./backup-YYYY-MM-DD.sqlite`. Use a unique filename for each backup. Encrypt and restrict off-host copies and schedule backups and restoration drills.
+- To restore a full database, stop the app, preserve the current volume, replace the database with the verified backup and remove stale WAL and SHM files while the app is stopped. Restore ownership to the container's node user before restarting. Workspace JSON exports omit accounts, sessions and agreement snapshots and are not full backups.
+- Monitor host capacity, HTTPS renewal, health checks, authentication failures and backup jobs. Patch the host and rebuild images regularly. Use encrypted host storage and a retention policy for tenant information.
+- Public deployment still needs an independent security assessment, edge rate limiting and an identity layer with MFA. Built-in rate limits are process-local and reset on restart. Restrict access at the network edge until these controls are in place. See [API security](API-SECURITY.md).
 
-Owners and managers can open **Leases → Agreements**, or select **Agreement** on a lease. Prepare a draft using the lease, tenant and unit records, then complete the landlord details, service addresses, payment terms, utilities, deposit terms, notice terms, house rules and inventory. Add joint tenant names one per line if needed.
+## Records and billing
 
-Preview the saved snapshot and select **Print / save PDF**. Each signatory has a signature and witness block. Arrange for the witness to be present when that person signs. After all parties have signed, record the signing date in RentLedger. Keep the actual signed paper or scanned copy securely outside this application. Recording a date does not verify or upload a signature.
+New leases use daily proration for partial calendar months. Existing leases retain their previous full-month billing policy. Active and ended lease financial terms are locked to preserve historical calculations. Create a new lease for a renewal. Record the actual end date when ending a lease early. Payments are manually recorded and allocated to a billing month. There is no automatic bank or M-Pesa reconciliation.
 
-Use **Share by email or phone** on the contract preview to prepare an email, WhatsApp or SMS draft. On a production HTTPS deployment, the owner or manager can create a 72-hour read-only link. Anyone holding the link can read the contract. Active links can be revoked from the sharing screen. The sender opens the chosen messaging app and sends the draft there.
+## Agreements
 
-The local and GitHub Pages previews cannot host private links. Download the contract file and attach it to the message, or print it to PDF first. Device file sharing is available where supported. Messages are prepared in the user's own application. RentLedger does not send email or SMS automatically.
+Owners and managers can open Leases → Contracts & agreements. Written Kenyan residential clauses are included. Enter the parties and property details, review the terms, and print or save as PDF for handwritten signatures. The owner or manager can prepare an email, WhatsApp or SMS draft with a revocable 72-hour link. Anyone holding the link can read the contract until it expires or is revoked. Messages are sent through the user's own messaging application. Keep signed copies securely outside RentLedger and record the signing date in the app.
 
-The template is for Kenyan residential tenancies and requires review by a Kenyan advocate before use. Confirm applicable notice, deposit, stamping, registration and execution requirements for the particular tenancy. The template does not determine whether the Rent Restriction Act applies. Later changes to a lease do not alter an existing agreement snapshot. Prepare a new draft for revised terms.
+Have a Kenyan advocate review the agreement and applicable notice, stamping and registration requirements before signing.
 
-Agreement snapshots are included in full SQLite backups. Workspace JSON exports do not include them. Only admins and managers can access agreements.
+## Notifications
 
-## Notifications and sounds
+The notification bell shows payment, maintenance and lease events. Enable sounds in Notifications to play tones while the app is open. Browser permissions and device settings can suppress audio. There are no background push notifications or automatic email or SMS alerts.
 
-The bell shows payment and maintenance events, upcoming lease expirations and monthly rent still due after the fifth day. The server scans every 15 minutes and when notifications are requested. Each event is deduplicated; read status is per user.
+## Access
 
-Select **Enable sounds** in Notifications to enable distinct tones. Browsers require a user gesture to unlock audio. Sounds play while the application is open and polling. They may be suppressed by browser or device settings. This release does not send email, SMS or background push notifications.
-
-## Data and backups
-
-Use Settings to export or restore workspace JSON. A restore replaces workspace records and settings and creates server audit entries. Account credentials, sessions, notifications and the original audit history are not restored from JSON. Legacy RentLedger backups can be imported by an administrator.
-
-For a complete database backup, use the SQLite online backup utility
-
-```sh
-docker compose exec app node backup.js /data/backup-2026-12-18.sqlite
-```
-
-Copy the backup off the host to encrypted, access-controlled storage. Do not rely on a backup stored only in the application volume. Schedule backups externally and test restoration regularly.
-
-For example, copy the backup from the container with `docker compose cp app:/data/backup-2026-12-18.sqlite ./backup-2026-12-18.sqlite`.
-
-To restore a full backup, stop the application, preserve the current volume, and replace the database in the volume with the backup. Remove stale SQLite WAL and SHM files only after the app is stopped and the replacement is verified. Restore ownership to the container's `node` user before restarting. Full backups contain password hashes and private tenant data.
-
-## Security and operations
-
-See the [API security review](API-SECURITY.md) for the route inventory, test coverage and deployment limitations.
-
-New passwords use salted scrypt with increased work settings. Existing hashes remain compatible and can be upgraded by changing the password. Sessions use random tokens stored as hashes, HTTP-only SameSite cookies, CSRF checks, an eight-hour maximum lifetime and a 30-minute idle timeout. Production cookies use the Secure and __Host- protections and require HTTPS. Login attempts are limited by IP and account, with bounded concurrent password verification. Password changes are rate limited as well.
-
-The server validates record fields, sizes and relationships and uses SQLite transactions with revision checks to prevent lost updates. Tenant contact and identity values are redacted from new audit snapshots and from audit responses. Older database files and backups may still contain historical sensitive values. Protect them accordingly.
-
-Upgrading from the earlier session schema invalidates existing sessions. Users must sign in again. Back up the database before upgrading and test the upgrade in staging.
-
-The Compose deployment trusts the forwarding header from its private Caddy proxy for login rate limiting. Only set `TRUST_PROXY=1` when the application is reachable exclusively through a trusted proxy that sanitizes forwarding headers.
-
-Before handling real tenant data, arrange encrypted host storage, restricted backups, monitoring, patching, a retention policy and an independent security review. This release has no MFA, external identity provider or automated disaster recovery. Rate limits are process-local and reset on restart. Add a trusted edge rate limiter and MFA for an internet deployment. Avoid collecting ID numbers unless necessary. Do not expose the app directly to the internet or run multiple replicas against the same SQLite volume.
-
-## Accounting assumptions
-
-Rent is charged for every calendar month touched by a non-pending lease, without daily proration. Editing a lease rent changes historical calculated charges. Receipts are allocated to a billing month. Deposits and refunds are tracked separately. Payments are manually recorded. There is no live M-Pesa or bank connection.
-
-## Tests
-
-Run `npm test` to exercise authentication, CSRF, roles, record validation, concurrent revisions, audit events and notifications.
-
-## Photo credit
-
-The illustrative architectural photograph is from [Unsplash](https://images.unsplash.com/photo-1600585154340-be6161a56a0c) under the [Unsplash License](https://unsplash.com/license). Replace it in Settings with a photo of your property.
+Admins manage all records, settings and accounts. Managers manage property records and agreements. Accountants edit payments and expenses. Viewers have read-only access. Tenant contact and identity details are withheld from accountant and viewer responses.
