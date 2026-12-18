@@ -1,4 +1,4 @@
-const fs=require('node:fs'),path=require('node:path');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=process.env.RENTLEDGER_ROOT||path.resolve(__dirname,'..');
 const output=process.env.PAGES_OUTPUT||root;
 const pub=path.join(root,'rentledger-platform','public'),assets=path.join(output,'pages');
@@ -29,6 +29,10 @@ html=html.replaceAll('href="/','href="./pages/')
  .replace('</head>','<link rel="stylesheet" href="./pages/local.css"></head>')
  .replace(/<script src="\/platform.js">[\s\S]*?<\/script><\/body>/,
   ['billing.js','domain.js','agreement-terms.js','agreement.js','pages-local-api.js','pages-platform.js','app.js','agreements.js','pages-share.js'].map(n=>'<script src="./pages/'+n+'"></script>').join('')+'</body>');
+html=html.replace(/(src|href)="\.\/pages\/([^"]+)"/g,(_,attr,name)=>{
+ const hash=crypto.createHash('sha256').update(fs.readFileSync(path.join(assets,name))).digest('hex').slice(0,12);
+ return attr+'="./pages/'+name+'?v='+hash+'"';
+});
 fs.writeFileSync(path.join(output,'index.html'),html);
 fs.writeFileSync(path.join(output,'.nojekyll'),'');
 console.log('Built browser workspace in '+output);
