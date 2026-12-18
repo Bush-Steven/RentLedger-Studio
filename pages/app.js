@@ -142,11 +142,13 @@ function ledger(){
  '<p class="sub" style="margin-top:14px">New leases use daily proration for partial months. Older leases retain their original full-month billing. Payments are allocated to their selected billing month. Credits remain in that month until you edit the allocation.</p>';
  $('#ledgerMonth').addEventListener('change',e=>{if(e.target.value){ledgerMonth=e.target.value;ledger()}});
 }
-const columns={units:['Unit','Type','Monthly rent','Status'],tenants:['Name','Phone','Email','Emergency contact','ID verification'],leases:['Unit','Tenant','Start','End','Rent','Status'],payments:['Date','Unit','Tenant','Type','Billing month','Amount','Method','Reference'],expenses:['Date','Description','Category','Amount'],maintenance:['Unit','Issue','Priority','Date','Status']};
+const columns={units:['Unit','Type','Monthly rent','Status'],tenants:['Name','Phone','Email','Residents','Vehicles','Emergency contact','ID verification'],leases:['Unit','Tenant','Start','End','Rent','Status'],payments:['Date','Unit','Tenant','Type','Billing month','Amount','Method','Reference'],expenses:['Date','Description','Category','Amount'],maintenance:['Unit','Issue','Priority','Date','Status']};
 function cells(k,x){
  switch(k){
  case 'units':return ['<b>'+esc(x.name)+'</b>',esc(x.type),esc(money(x.rent)),badge(status(x))];
- case 'tenants':return ['<b>'+esc(x.name)+'</b>',esc(x.phone||'—'),esc(x.email||'—'),esc(x.emergencyName||'—'),badge(x.verification||'Not verified')];
+ case 'tenants':return ['<b>'+esc(x.name)+'</b>',esc(x.phone||'—'),esc(x.email||'—'),esc(x.occupantCount??'—'),
+  esc(x.vehicleCount??'—')+(x.vehicles?.length?'<small class="tenant-plates">'+x.vehicles.map(v=>esc(v.registration)).join(', ')+'</small>':''),
+  esc(x.emergencyName||'—'),badge(x.verification||'Not verified')];
  case 'leases':return [esc(unit(x.unitId)),esc(tenant(x.tenantId)),fmt(x.start),fmt(x.end),esc(money(x.rent)),badge(x.status)];
  case 'payments':{const l=lease(x.leaseId);return [fmt(x.date),esc(l?unit(l.unitId):'—'),esc(l?tenant(l.tenantId):'—'),esc(x.kind||'Rent'),esc((!x.kind||x.kind==='Rent')?(x.period||x.date.slice(0,7)):'—'),esc(money(x.amount)),esc(x.method||'—'),esc(x.reference||'—')]}
  case 'expenses':return [fmt(x.date),esc(x.description),esc(x.category),esc(money(x.amount))];
@@ -180,6 +182,8 @@ const schemas={
   field('phone','Primary phone number','tel',{optional:true,requiredNew:true}),
   field('email','Email address','email',{optional:true}),
   field('address','Current residential address','text',{optional:true,requiredNew:true}),
+  field('occupantCount','Total residents including the tenant','number',{optional:true,min:1,max:100,step:1}),
+  field('vehicleCount','Number of vehicles used by the household','number',{optional:true,min:0,max:20,step:1}),
   choices('contactPreference','Preferred contact method',['Phone','SMS','WhatsApp','Email']),
   choices('documentType','ID document type',['Not recorded','National ID','Passport','Other']),
   field('documentNumber','ID or passport number (optional)','text',{optional:true}),
@@ -198,7 +202,13 @@ const schemas={
 };
 function defaults(k){
  const d=new Date(),end=new Date(d.getFullYear()+1,d.getMonth(),d.getDate());
- return {date:today(),period:today().slice(0,7),kind:'Rent',start:today(),end:localDate(end),rent:0,deposit:0,amount:0,status:({units:'Vacant',leases:'Active',maintenance:'Open'})[k],priority:'Medium',method:'M-Pesa',category:'Other',contactPreference:'Phone',documentType:'Not recorded',verification:'Not verified'};
+ return {date:today(),period:today().slice(0,7),kind:'Rent',start:today(),end:localDate(end),rent:0,deposit:0,amount:0,occupantCount:1,vehicleCount:0,status:({units:'Vacant',leases:'Active',maintenance:'Open'})[k],priority:'Medium',method:'M-Pesa',category:'Other',contactPreference:'Phone',documentType:'Not recorded',verification:'Not verified'};
+}
+function vehicleRow(v={}){
+ return '<fieldset class="vehicle-row"><legend>Vehicle</legend>'+
+  [['registration','Registration number',32],['make','Make',80],['model','Model',80],['color','Colour',80],['parkingBay','Parking bay',80]].map(([key,label,max])=>
+   '<label class="field">'+label+'<input data-vehicle-field="'+key+'" maxlength="'+max+'" value="'+esc(v[key]||'')+'" '+(key==='registration'?'required':'')+'></label>').join('')+
+  '<button type="button" class="secondary" data-remove-vehicle>Remove vehicle</button></fieldset>';
 }
 function openEditor(k,id=null,preset={}){
  if(!schemas[k])return;
@@ -206,6 +216,7 @@ function openEditor(k,id=null,preset={}){
  const record=id?find(k,id):null;
  if(id&&!record)return;
  const val={...defaults(k),...record,...preset};if(k==='units'&&val.status==='Occupied')val.status='Vacant';
+ if(k==='tenants'&&record)for(const key of ['occupantCount','vehicleCount'])if(record[key]===undefined)val[key]='';
  if(k==='payments'&&record&&!record.kind){val.kind='Rent';val.period=record.period||record.date.slice(0,7)}
  editing={k,id};
  const label={units:'unit',tenants:'tenant',leases:'lease',payments:'payment',expenses:'expense',maintenance:'maintenance request'}[k];
@@ -216,19 +227,39 @@ function openEditor(k,id=null,preset={}){
   const required=(!f.optional||(f.requiredNew&&!id))?'required':'';
   let control=f.type==='select'?'<select name="'+f.key+'" '+required+'><option value="">Select…</option>'+options.map(([v,t])=>'<option value="'+esc(v)+'" '+(v===value?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':
    f.type==='textarea'?'<textarea name="'+f.key+'" rows="3">'+esc(value)+'</textarea>':
-   '<input name="'+f.key+'" type="'+f.type+'" value="'+esc(value)+'" '+required+(f.type==='number'?' min="0" step="0.01"':'')+'>';
+   '<input name="'+f.key+'" type="'+f.type+'" value="'+esc(value)+'" '+required+(f.type==='number'?' min="'+(f.min??0)+'" step="'+(f.step??0.01)+'" '+(f.max!==undefined?'max="'+f.max+'"':''):'')+'>';
   return '<label class="field">'+esc(f.label)+control+'</label>';
- }).join('');
+ }).join('')+(k==='tenants'?'<section class="vehicle-section"><h3>Vehicle details</h3><p class="sub">Add details for each known vehicle. The total count can include vehicles whose details are not yet recorded.</p><div id="vehicleRows">'+(record?.vehicles||[]).map(vehicleRow).join('')+'</div><button type="button" class="secondary" data-add-vehicle>Add vehicle</button></section>':'');
  $('#formError').textContent='';$('#editor').showModal();
  if(k==='leases'){
   const unitSelect=$('[name="unitId"]');
   unitSelect.addEventListener('change',()=>{const u=find('units',unitSelect.value);if(u&&!id){$('[name="rent"]').value=u.rent;$('[name="deposit"]').value=u.rent}});
  }
 }
+$('#fields').addEventListener('click',e=>{
+ const add=e.target.closest('[data-add-vehicle]'),remove=e.target.closest('[data-remove-vehicle]');
+ if(add){
+  const rows=$('#vehicleRows'),count=rows.querySelectorAll('.vehicle-row').length;
+  if(count>=20){toast('A household can record up to 20 vehicles.');return}
+  rows.insertAdjacentHTML('beforeend',vehicleRow());
+  const total=$('[name="vehicleCount"]');if(Number(total.value)<count+1)total.value=String(count+1);
+ }
+ if(remove)remove.closest('.vehicle-row').remove();
+});
 $('#editForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!editing)return;
  const {k,id}=editing, form=new FormData(e.target), item={...(id?find(k,id):{}),id:id||crypto.randomUUID()};
- for(const f of schemas[k])item[f.key]=f.type==='number'?Number(form.get(f.key)):String(form.get(f.key)||'').trim();
+ for(const f of schemas[k]){
+  const raw=form.get(f.key);
+  if(f.optional&&f.type==='number'&&(raw===null||raw==='')){delete item[f.key];continue}
+  item[f.key]=f.type==='number'?Number(raw):String(raw||'').trim();
+ }
+ if(k==='tenants'){
+  const rows=[...document.querySelectorAll('#vehicleRows .vehicle-row')];
+  item.vehicles=rows.map(row=>Object.fromEntries([...row.querySelectorAll('[data-vehicle-field]')].map(input=>[input.dataset.vehicleField,input.value.trim()])));
+  if(item.vehicleCount===undefined&&!rows.length)delete item.vehicles;
+  if((item.vehicles?.length||0)>(item.vehicleCount??0)){$('#formError').textContent='Vehicle count must cover all recorded vehicle details.';return}
+ }
  if(k==='leases'&&item.end<item.start){$('#formError').textContent='End date must follow the start date.';return}
  if(k==='payments'&&item.kind==='Rent'&&!item.period){$('#formError').textContent='Select a billing month for rent.';return}
  if((k==='payments'||k==='expenses')&&item.amount<=0){$('#formError').textContent='Amount must be greater than zero.';return}
