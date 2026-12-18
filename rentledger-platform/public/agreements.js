@@ -40,17 +40,22 @@ function agreementEditor(){
  if(!leases.length){agreementBody.innerHTML=agreementTools('Prepare agreement')+'<p>Create an active or pending lease first.</p><button class="secondary" data-agreement-back>Back</button>';return}
  const selected=leases.find(l=>l.id===agreementLeaseId)||leases[0];
  const tenantId=selected.tenantId;
- const defaults={tenantServiceAddress:find('tenants',tenantId)?.address||'',signerCapacity:'Landlord',rentDue:'',occupants:find('tenants',tenantId)?.name||''};
- agreementBody.innerHTML=agreementTools('Prepare Kenya tenancy agreement')+
-  '<p class="agreement-warning">Review all terms with a Kenyan advocate before signing. Confirm applicable notice, deposit, stamping and registration requirements.</p>'+
-  '<form id="agreementForm"><label class="field">Lease<select name="leaseId" required>'+
-  leases.map(l=>'<option value="'+esc(l.id)+'" '+(l.id===selected.id?'selected':'')+'>'+esc(unit(l.unitId)+' · '+tenant(l.tenantId)+' · '+l.start)+'</option>').join('')+'</select></label>'+
-  agreementFields.map(([key,label])=>{
-   const value=defaults[key]||'',required=optionalAgreementFields.has(key)?'':'required';
-   const input=longAgreementFields.has(key)?'<textarea name="'+key+'" rows="3" maxlength="4000" '+required+'>'+esc(value)+'</textarea>':
+ const defaults={...RentLedgerTerms.defaults,tenantServiceAddress:find('tenants',tenantId)?.address||'',signerCapacity:'Landlord',occupants:find('tenants',tenantId)?.name||''};
+ const clauseKeys=new Set(Object.keys(RentLedgerTerms.defaults));
+ function fieldHtml([key,label]){
+   const value=defaults[key]||'',required=optionalAgreementFields.has(key)||clauseKeys.has(key)?'':'required';
+   const input=longAgreementFields.has(key)||clauseKeys.has(key)?'<textarea name="'+key+'" rows="3" maxlength="4000" '+required+'>'+esc(value)+'</textarea>':
     '<input name="'+key+'" value="'+esc(value)+'" maxlength="4000" '+required+'>';
    return '<label class="field">'+esc(label)+input+'</label>';
-  }).join('')+
+ }
+ agreementBody.innerHTML=agreementTools('Prepare Kenya tenancy agreement')+
+  '<p class="agreement-warning">Review all terms with a Kenyan advocate before signing. Confirm applicable notice, deposit, stamping and registration requirements.</p>'+
+  '<p class="sub">The contract clauses are already written. Enter the parties and property details, then review the prepared agreement.</p>'+
+  '<form id="agreementForm"><label class="field">Lease<select name="leaseId" required>'+
+  leases.map(l=>'<option value="'+esc(l.id)+'" '+(l.id===selected.id?'selected':'')+'>'+esc(unit(l.unitId)+' · '+tenant(l.tenantId)+' · '+l.start)+'</option>').join('')+'</select></label>'+
+  agreementFields.filter(([key])=>!clauseKeys.has(key)).map(fieldHtml).join('')+
+  '<details class="agreement-tools"><summary>Review or customize the written clauses</summary>'+
+  agreementFields.filter(([key])=>clauseKeys.has(key)).map(fieldHtml).join('')+'</details>'+
   '<p class="error" id="agreementError" role="alert"></p><div class="dialog-actions"><button type="button" class="secondary" data-agreement-back>Cancel</button><button class="primary" type="submit">Save agreement draft</button></div></form>';
  const form=document.querySelector('#agreementForm');
  form.elements.leaseId.addEventListener('change',e=>{

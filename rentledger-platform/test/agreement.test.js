@@ -18,6 +18,9 @@ test('Kenya agreement snapshots, access control and paper signing record',async 
  d.tenants=[{id:'t1',name:'Example Tenant',phone:'000',address:'Example',emergencyName:'Contact',emergencyPhone:'001'}];
  d.leases=[{id:'l1',unitId:'u1',tenantId:'t1',start:'2026-01-01',end:'2028-12-31',rent:30000,deposit:30000,status:'Active'}];
  store.write(d,owner);
+ const prewritten=store.saveAgreement('l1',{landlordName:'Example Owner',landlordAddress:'Example service address',landlordContact:'owner@example.test',tenantServiceAddress:'Example tenant address',propertyAddress:'Example building, Nairobi'},owner);
+ assert(prewritten.sections.some(([title,body])=>title==='Utilities and services'&&body.includes('electricity')));
+ assert(prewritten.sections.some(([title,body])=>title==='Security deposit'&&body.includes('fair wear and tear')));
  assert.throws(()=>store.saveAgreement('l1',{...terms,landlordName:''},owner),/landlordName/);
  const origin='https://rent.example.test';
  const {server}=createServer({store,env:{NODE_ENV:'production',PUBLIC_ORIGIN:origin}});

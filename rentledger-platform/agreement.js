@@ -1,27 +1,29 @@
 // The wording is a configurable draft. Local legal review is required before use.
+const rentLedgerTerms=typeof module!=='undefined'?require('./public/agreement-terms'):globalThis.RentLedgerTerms;
 function createAgreement(data,leaseId,terms,actor){
  const lease=data.leases.find(x=>x.id===leaseId);
  if(!lease)throw Object.assign(Error('Lease not found'),{status:404});
  const unit=data.units.find(x=>x.id===lease.unitId),tenant=data.tenants.find(x=>x.id===lease.tenantId);
  if(!unit||!tenant)throw Object.assign(Error('Lease details are incomplete'),{status:400});
- const required=['landlordName','landlordAddress','landlordContact','tenantServiceAddress','propertyAddress','rentDue','paymentMethod','utilities','depositTerms','noticeTerms','houseRules','maintenanceContact','inventory'];
+ const required=['landlordName','landlordAddress','landlordContact','tenantServiceAddress','propertyAddress'];
+ const defaults=rentLedgerTerms.defaults;
  const t={};
- for(const key of [...required,'additionalTerms','occupants','landlordSigner','signerCapacity','additionalSignatories']){
+ for(const key of [...required,...Object.keys(defaults),'additionalTerms','occupants','landlordSigner','signerCapacity','additionalSignatories']){
   const value=terms?.[key];
   if(value!==undefined&&typeof value!=='string')throw Object.assign(Error('Invalid agreement field: '+key),{status:400});
-  t[key]=(value||'').trim();
+  t[key]=(value||'').trim()||defaults[key]||'';
   if(t[key].length>4000||(required.includes(key)&&!t[key]))throw Object.assign(Error('Complete agreement field: '+key),{status:400});
  }
  if(!['Active','Pending'].includes(lease.status))throw Object.assign(Error('Choose an active or pending lease'),{status:400});
  const money=n=>new Intl.NumberFormat('en',{style:'currency',currency:data.settings.currency}).format(n);
  const sections=[
   ['Parties and premises',t.landlordName+' (landlord) agrees to rent unit '+unit.name+' at '+t.propertyAddress+' to '+tenant.name+' (tenant). Landlord address for service: '+t.landlordAddress+'. Landlord contact: '+t.landlordContact+'. Tenant address for service: '+t.tenantServiceAddress+'. The premises are for residential use. Approved occupants: '+(t.occupants||tenant.name)+'.'],
-  ['Term','The agreed term begins '+lease.start+' and ends '+lease.end+'. Any extension or change must be recorded in writing, subject to applicable law.'],
+  ['Term','The agreed term begins '+lease.start+' and ends '+lease.end+'. The landlord will make the premises available for residential occupation at the start of the term. Any extension or change should be recorded in writing, subject to applicable law.'],
   ['Rent and payment','Monthly rent is '+money(lease.rent)+'. Payment is due '+t.rentDue+'. Pay using '+t.paymentMethod+'. The landlord will provide a record of payments received. Any lawful change to rent must follow applicable notice requirements.'],
   ['Security deposit','The agreed security deposit is '+money(lease.deposit)+'. '+t.depositTerms+' Any deductions must be lawful and supported by an itemized account. The balance is returned according to applicable law and the agreed terms.'],
   ['Utilities and services',t.utilities],
-  ['Landlord responsibilities','The landlord will provide and maintain the premises as required by applicable law, arrange necessary repairs and respect the tenant’s privacy. Entry requires lawful notice and a lawful purpose, except where an emergency or law permits otherwise. Report repairs to '+t.maintenanceContact+'.'],
-  ['Tenant responsibilities','The tenant will pay rent as agreed, take reasonable care of the premises, report defects promptly and avoid unlawful use or unreasonable disturbance. The tenant is responsible for damage caused by the tenant or their guests beyond fair wear and tear, subject to applicable law.'],
+  ['Landlord responsibilities','The landlord will respect the tenant’s peaceful enjoyment of the premises, maintain structural elements and common areas as required by law, and arrange necessary repairs for which the landlord is responsible. Entry requires a lawful purpose and reasonable prior notice, except where an emergency or law permits otherwise. Report repairs to '+t.maintenanceContact+'.'],
+  ['Tenant responsibilities','The tenant will pay rent as agreed, keep the interior reasonably clean, take reasonable care of fixtures and report defects or hazards promptly. The tenant will avoid unlawful use and unreasonable disturbance. The tenant is responsible for damage caused by the tenant or their guests beyond fair wear and tear, subject to applicable law. The tenant will return the keys and leave the premises reasonably clean on lawful handover.'],
   ['House rules and alterations',t.houseRules+' Alterations require prior written agreement where lawful.'],
   ['Privacy and records','The parties will use personal information only as reasonably necessary to administer the tenancy or meet legal obligations, and will handle it in accordance with applicable Kenyan data protection law.'],
   ['Breach and remedies','If a party breaches this agreement, the other may seek remedies available under applicable law. Any recovery of possession must follow lawful procedures. The landlord must not use unlawful lockouts or interruption of services to recover possession.'],

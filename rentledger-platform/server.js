@@ -9,7 +9,7 @@ const staticFiles=new Map([
  ['/','index.html'],['/index.html','index.html'],['/app.js','app.js'],['/platform.js','platform.js'],
  ['/style.css','style.css'],['/studio.css','studio.css'],['/hero.jpg','hero.jpg'],
  ['/login','login.html'],['/login.html','login.html'],['/login.css','login.css'],['/login.js','login.js']
- ,['/agreements.js','agreements.js'],['/agreement.css','agreement.css']
+ ,['/agreements.js','agreements.js'],['/agreement.css','agreement.css'],['/agreement-terms.js','agreement-terms.js']
  ,['/shared-agreement','shared-agreement.html'],['/shared-agreement.js','shared-agreement.js']
 ]);
 const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',jpg:'image/jpeg'};

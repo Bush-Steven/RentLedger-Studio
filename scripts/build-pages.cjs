@@ -4,7 +4,7 @@ const stage=root,assets=path.join(stage,'pages');
 fs.mkdirSync(assets,{recursive:true});
 const read=n=>fs.readFileSync(path.join(pub,n),'utf8');
 const write=(n,s)=>fs.writeFileSync(path.join(assets,n),s);
-for(const n of ['app.js','style.css','studio.css','agreements.js','agreement.css'])write(n,read(n));
+for(const n of ['app.js','style.css','studio.css','agreements.js','agreement.css','agreement-terms.js'])write(n,read(n));
 write('agreement.js',fs.readFileSync(path.join(root,'rentledger-platform/agreement.js'),'utf8'));
 write('platform.js',read('platform.js').replace("location.replace('/login')","location.replace('../')"));
 write('login.js',read('login.js').replace("location.replace('/')","location.replace('./pages/workspace.html')"));
@@ -28,8 +28,9 @@ fs.writeFileSync(path.join(stage,'index.html'),login);
 let workspace=read('index.html').replace('href="/style.css"','href="./style.css"').replace('href="/studio.css"','href="./studio.css"><link rel="stylesheet" href="./demo.css"')
  .replace('href="/agreement.css"','href="./agreement.css"')
  .replace('<script src="/agreements.js"></script>','<script src="./agreements.js"></script>')
+ .replace('<script src="/agreement-terms.js"></script>','')
  .replace('<div class="studio-frame">','<div class="studio-frame"><div class="pages-notice">GitHub Pages demo · Data stays in this browser. Never enter real tenant information.</div>')
- .replace('<script src="/platform.js"></script><script src="/app.js"></script>','<script src="./demo-seed.js"></script><script src="./agreement.js"></script><script src="./demo-api.js"></script><script src="./platform.js"></script><script src="./app.js"></script>');
+ .replace('<script src="/platform.js"></script><script src="/app.js"></script>','<script src="./demo-seed.js"></script><script src="./agreement-terms.js"></script><script src="./agreement.js"></script><script src="./demo-api.js"></script><script src="./platform.js"></script><script src="./app.js"></script>');
 write('workspace.html',workspace);
 fs.writeFileSync(path.join(stage,'.nojekyll'),'');
 console.log('Built static demo in '+stage);
