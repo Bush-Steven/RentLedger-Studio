@@ -2,6 +2,19 @@
 
 A single-property, multi-user rental management application. The architectural dashboard includes units, tenants, leases, rent ledgers, payments, expenses, maintenance, statements, analytics and an audit log. SQLite stores records and accounts on the server.
 
+## Windows live preview
+
+With Node.js 24 or newer installed, double-click `Start-Login-Preview.cmd` in this folder. Keep the window open and visit http://127.0.0.1:3217/login.
+
+The preview server creates an in-memory workspace and two demonstration accounts.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Owner | owner@rentledger.test | LocalPreviewOwner2026! |
+| Manager | manager@rentledger.test | LocalPreviewManager2026! |
+
+The preview listens only on the local computer. Records reset when it stops. Use the regular server and a persistent database for actual property records. The preview credentials must never be used for production.
+
 ## Local development
 
 Use Node.js 24 or newer. No third-party npm packages are required.
