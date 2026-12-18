@@ -1,17 +1,21 @@
 # RentLedger
 
-RentLedger is a single-property rental management server for units, tenants, leases, payments, expenses, maintenance and signed agreement records.
+[Open the browser workspace](https://bush-steven.github.io/RentLedger-Studio/).
 
-## Production deployment
+The GitHub Pages workspace stores records in this browser's local database. It has no user authentication, server backups, shared accounts or cross-device synchronization. Anyone with access to the browser profile can access the records. Use non-sensitive information only.
 
-The application needs a persistent server with HTTPS. GitHub Pages serves the public information page and cannot run the API or database.
+## Using the browser workspace
 
-Follow the [production deployment guide](rentledger-platform/README.md) to configure Docker Compose, your domain and the first administrator account. Sign in at `https://YOUR_DOMAIN/login` once the server is running.
+Add units and tenants, create leases, record payments and expenses, track maintenance and prepare written tenancy agreements. Use the Account button to export a complete local backup or restore one. If an earlier browser workspace was saved on this site, Account offers an explicit recovery option.
 
-## Verification
+Agreements can be printed or saved as PDF. Email, WhatsApp and SMS drafts require you to attach the document yourself. Private agreement links require the hosted server. Export records for hosted RentLedger from Account to obtain a workspace JSON file. That export excludes agreement snapshots, which remain in the complete local backup and can be downloaded individually.
 
-From `rentledger-platform`, run `npm test` with Node.js 24 or newer. Review the [security and operations guidance](rentledger-platform/API-SECURITY.md) before handling tenant information.
+Browser data can be lost when site data is cleared or the browser profile is removed. Keep backups in a secure location.
 
-## Data protection
+## Hosted production server
 
-Keep the database and backups private and encrypted. Configure independent security review, edge protection, MFA and tested off-host backups before internet exposure. Do not commit environment files or tenant records.
+For authenticated multi-user access and persistent server storage, follow the [production deployment guide](rentledger-platform/README.md). The server requires an HTTPS domain and persistent storage. See the [security guidance](rentledger-platform/API-SECURITY.md) before handling tenant information.
+
+## Build and test
+
+With Node.js 24 or newer, run `node scripts/build-pages.cjs` from the repository root to regenerate the static workspace. Run `npm test` from `rentledger-platform` to verify the server.

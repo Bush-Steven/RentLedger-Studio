@@ -1,21 +1,21 @@
 <!doctype html>
-<html lang="en">
-<head>
- <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
- <title>RentLedger deployment</title>
- <style>
-  *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3eee5;color:#252b25;font:16px/1.6 system-ui,sans-serif;padding:24px}
-  main{max-width:620px;background:#fffaf2;border:1px solid #d9cdbd;border-radius:24px;padding:clamp(24px,6vw,52px)}
-  .brand{font-size:12px;letter-spacing:.2em;font-weight:700;color:#476459}h1{font:normal clamp(34px,6vw,54px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:20px 0}p{margin:0 0 20px}
-  a{display:inline-block;background:#263e32;color:white;border-radius:24px;padding:10px 19px;text-decoration:none;font-weight:600}a:focus-visible{outline:3px solid #527963;outline-offset:3px}
- </style>
-</head>
-<body><main>
- <div class="brand">RENTLEDGER</div>
- <h1>Property management</h1>
- <p>Access your workspace at the HTTPS address provided by your property administrator.</p>
- <p>Administrators can deploy the RentLedger server using the production setup guide.</p>
- <a href="https://github.com/Bush-Steven/RentLedger-Studio/blob/main/rentledger-platform/README.md">Deployment guide</a>
-</main></body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RentLedger · Property workspace</title><link rel="stylesheet" href="./pages/style.css"><link rel="stylesheet" href="./pages/studio.css"><link rel="stylesheet" href="./pages/agreement.css"><link rel="stylesheet" href="./pages/local.css"></head>
+<body data-view="overview">
+<div class="local-notice" role="note">Browser workspace · Data stays on this device and is not secured by a sign-in. Do not enter sensitive tenant information. Export backups regularly.</div><div class="studio-frame">
+ <header class="studio-header">
+  <button class="studio-brand" data-page="overview" aria-label="RentLedger overview"><span id="brandmark"></span><span>RENTLEDGER</span></button>
+  <nav class="top-nav" id="navigation" aria-label="Main navigation"></nav>
+  <div class="header-actions"><button class="round-search" id="searchBtn" aria-label="Search workspace"></button><button class="round-search notification-button" id="notificationBtn" aria-label="Notifications">♧<b id="unreadCount" hidden></b></button><button class="round-search" id="accountBtn" aria-label="Account">◎</button><button class="header-cta" data-add="payments" aria-label="Record payment"><span>Record payment</span><i>→</i></button></div>
+ </header>
+ <aside class="floating-rail" id="rail" aria-label="Workspace shortcuts"></aside>
+ <main class="studio-content" id="content"><p>Loading workspace…</p></main>
+</div>
+<dialog id="editor"><form id="editForm"><div class="dialog-head"><h2 id="dialogTitle"></h2><button type="button" class="icon-button" id="closeDialog" aria-label="Close">×</button></div><div id="fields"></div><div id="formError" role="alert"></div><div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button class="primary" type="submit">Save record</button></div></form></dialog>
+<dialog id="statement"><div class="dialog-head"><h2>Lease statement</h2><button class="icon-button" id="closeStatement" aria-label="Close">×</button></div><div id="statementBody"></div><div class="dialog-actions"><button class="secondary" id="printStatement">Print statement</button></div></dialog>
+<dialog id="searchDialog"><div class="dialog-head"><h2>Search workspace</h2><button class="icon-button" id="closeSearch" aria-label="Close">×</button></div><input id="globalSearch" placeholder="Search pages, units or tenants…" aria-label="Search workspace"><div id="searchResults"></div></dialog>
+<div id="toast" role="status"></div><input type="file" id="importFile" accept=".json,application/json" hidden><input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
+<dialog id="notificationDialog"><div class="dialog-head"><h2>Notifications</h2><button class="icon-button" data-close="notificationDialog" aria-label="Close">×</button></div><div class="actions"><button class="secondary" id="soundBtn">Enable sounds</button><button class="secondary" id="readAllBtn">Mark all read</button></div><div id="notificationList"></div></dialog>
+<dialog id="accountDialog"><div class="dialog-head"><h2>Account</h2><button class="icon-button" data-close="accountDialog" aria-label="Close">×</button></div><div id="accountBody"></div></dialog>
+
+<dialog id="agreementDialog"><div id="agreementBody"></div></dialog>
+<script src="./pages/billing.js"></script><script src="./pages/domain.js"></script><script src="./pages/agreement-terms.js"></script><script src="./pages/agreement.js"></script><script src="./pages/pages-local-api.js"></script><script src="./pages/pages-platform.js"></script><script src="./pages/app.js"></script><script src="./pages/agreements.js"></script><script src="./pages/pages-share.js"></script></body></html>

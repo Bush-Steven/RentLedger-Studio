@@ -65,4 +65,5 @@ function validate(d){
  for(const m of d.maintenance) if(!has('units',m.unitId)||!text(m.description)||!date(m.date)||!['Open','In progress','Resolved'].includes(m.status)||!['Low','Medium','High'].includes(m.priority)) throw Error('Invalid maintenance request');
 }
 
-module.exports={collections,buildAudit,validate,redactAudit};
+if(typeof module!=='undefined'&&module.exports)module.exports={collections,buildAudit,validate,redactAudit};
+else globalThis.RentLedgerDomain={collections,buildAudit,validate,redactAudit};
