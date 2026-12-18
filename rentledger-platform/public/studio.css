@@ -17,6 +17,11 @@ body:not([data-view="overview"]) .studio-header{background:#e8dfd0;border-bottom
 .top-link:hover,.rail-link:hover{background:#dbd0be}
 .top-link.active,.rail-link.active{background:#2b2e26;color:#fffaf0}
 .header-actions{display:flex;align-items:center;gap:12px}
+.logout-header{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #b8aa96;background:#f6efe3;color:#37332a;border-radius:50px;padding:9px 12px;font-size:12px;font-weight:650;white-space:nowrap}
+.logout-header svg{width:17px;height:17px}
+.logout-header:hover{background:#e6d9c7}
+.logout-header:disabled{opacity:.55;cursor:wait}
+@media(max-width:650px){.logout-header{width:34px;height:34px;padding:0}.logout-header span{display:none}}
 .round-search,.rail-link,.rail-photo{border:0;display:grid;place-items:center;color:#302e25}
 .round-search{width:39px;height:39px;border-radius:50%;background:#f6efe3c9}
 .round-search svg,.rail-link svg{width:19px;height:19px}

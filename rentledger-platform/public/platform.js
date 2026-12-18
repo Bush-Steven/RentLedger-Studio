@@ -12,6 +12,13 @@ function showLogin(){
  platformUser=null;csrf='';lastNotificationIds=null;clearInterval(pollTimer);
  location.replace('/login');
 }
+async function signOut(button){
+ if(button?.disabled)return;
+ if(button)button.disabled=true;
+ try{await api('/api/logout',{method:'POST',body:{}});showLogin()}
+ catch(err){if(button)button.disabled=false;toast(err.message)}
+}
+P('#headerLogout').addEventListener('click',e=>signOut(e.currentTarget));
 function canEdit(k){
  return !!platformUser&&({admin:['units','tenants','leases','payments','expenses','maintenance'],
   manager:['units','tenants','leases','payments','expenses','maintenance'],accountant:['payments','expenses'],viewer:[]}[platformUser.role]||[]).includes(k);
@@ -78,7 +85,7 @@ P('#accountBtn').addEventListener('click',()=>{
  (platformUser.role==='admin'?'<button class="secondary account-action" id="manageUsers">Manage team accounts</button>':'')+
  '<form id="passwordForm"><h3>Change password</h3><label class="field">Current password<input name="current" type="password" autocomplete="current-password" required></label><label class="field">New password<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><button class="secondary">Update password</button></form><p class="error" id="accountError"></p><button class="danger account-action" id="logoutBtn">Sign out</button>';
  P('#passwordForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);try{await api('/api/password',{method:'POST',body:{current:f.get('current'),password:f.get('password')}});location.reload()}catch(err){P('#accountError').textContent=err.message}});
- P('#logoutBtn').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:{}});showLogin()}catch(err){toast(err.message)}});
+ P('#logoutBtn').addEventListener('click',e=>signOut(e.currentTarget));
  if(P('#manageUsers'))P('#manageUsers').addEventListener('click',async()=>{P('#accountDialog').close();P('#usersDialog').showModal();await listTeam()});
  P('#accountDialog').showModal();
 });
