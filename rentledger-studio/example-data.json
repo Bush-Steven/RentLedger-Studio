@@ -1,0 +1,859 @@
+{
+  "revision": 0,
+  "settings": {
+    "name": "Parkview Apartments",
+    "currency": "KES"
+  },
+  "units": [
+    {
+      "id": "u0",
+      "name": "101",
+      "type": "1 bedroom",
+      "rent": 30000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u1",
+      "name": "102",
+      "type": "1 bedroom",
+      "rent": 30000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u2",
+      "name": "103",
+      "type": "1 bedroom",
+      "rent": 30000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u3",
+      "name": "104",
+      "type": "2 bedroom",
+      "rent": 45000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u4",
+      "name": "201",
+      "type": "1 bedroom",
+      "rent": 30000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u5",
+      "name": "202",
+      "type": "1 bedroom",
+      "rent": 30000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u6",
+      "name": "203",
+      "type": "1 bedroom",
+      "rent": 30000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u7",
+      "name": "204",
+      "type": "2 bedroom",
+      "rent": 45000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u8",
+      "name": "301",
+      "type": "1 bedroom",
+      "rent": 30000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u9",
+      "name": "302",
+      "type": "1 bedroom",
+      "rent": 30000,
+      "status": "Occupied"
+    },
+    {
+      "id": "u10",
+      "name": "303",
+      "type": "1 bedroom",
+      "rent": 30000,
+      "status": "Maintenance"
+    },
+    {
+      "id": "u11",
+      "name": "304",
+      "type": "2 bedroom",
+      "rent": 45000,
+      "status": "Vacant"
+    }
+  ],
+  "tenants": [
+    {
+      "id": "t0",
+      "name": "Amina Hassan",
+      "phone": "",
+      "email": ""
+    },
+    {
+      "id": "t1",
+      "name": "Daniel Mwangi",
+      "phone": "",
+      "email": ""
+    },
+    {
+      "id": "t2",
+      "name": "Grace Wanjiku",
+      "phone": "",
+      "email": ""
+    },
+    {
+      "id": "t3",
+      "name": "David Otieno",
+      "phone": "",
+      "email": ""
+    },
+    {
+      "id": "t4",
+      "name": "Faith Njeri",
+      "phone": "",
+      "email": ""
+    },
+    {
+      "id": "t5",
+      "name": "Brian Kamau",
+      "phone": "",
+      "email": ""
+    },
+    {
+      "id": "t6",
+      "name": "Sarah Achieng",
+      "phone": "",
+      "email": ""
+    },
+    {
+      "id": "t7",
+      "name": "Joseph Kariuki",
+      "phone": "",
+      "email": ""
+    },
+    {
+      "id": "t8",
+      "name": "Lydia Chebet",
+      "phone": "",
+      "email": ""
+    },
+    {
+      "id": "t9",
+      "name": "Peter Kiptoo",
+      "phone": "",
+      "email": ""
+    }
+  ],
+  "leases": [
+    {
+      "id": "l0",
+      "unitId": "u0",
+      "tenantId": "t0",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 30000,
+      "deposit": 30000,
+      "status": "Active"
+    },
+    {
+      "id": "l1",
+      "unitId": "u1",
+      "tenantId": "t1",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 30000,
+      "deposit": 30000,
+      "status": "Active"
+    },
+    {
+      "id": "l2",
+      "unitId": "u2",
+      "tenantId": "t2",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 30000,
+      "deposit": 30000,
+      "status": "Active"
+    },
+    {
+      "id": "l3",
+      "unitId": "u3",
+      "tenantId": "t3",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 45000,
+      "deposit": 45000,
+      "status": "Active"
+    },
+    {
+      "id": "l4",
+      "unitId": "u4",
+      "tenantId": "t4",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 30000,
+      "deposit": 30000,
+      "status": "Active"
+    },
+    {
+      "id": "l5",
+      "unitId": "u5",
+      "tenantId": "t5",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 30000,
+      "deposit": 30000,
+      "status": "Active"
+    },
+    {
+      "id": "l6",
+      "unitId": "u6",
+      "tenantId": "t6",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 30000,
+      "deposit": 30000,
+      "status": "Active"
+    },
+    {
+      "id": "l7",
+      "unitId": "u7",
+      "tenantId": "t7",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 45000,
+      "deposit": 45000,
+      "status": "Active"
+    },
+    {
+      "id": "l8",
+      "unitId": "u8",
+      "tenantId": "t8",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 30000,
+      "deposit": 30000,
+      "status": "Active"
+    },
+    {
+      "id": "l9",
+      "unitId": "u9",
+      "tenantId": "t9",
+      "start": "2026-07-01",
+      "end": "2027-08-20",
+      "rent": 30000,
+      "deposit": 30000,
+      "status": "Active"
+    }
+  ],
+  "payments": [
+    {
+      "id": "b16355f7-eb38-48be-a682-0ef22f1aa13b",
+      "leaseId": "l0",
+      "amount": 30000,
+      "date": "2026-12-03",
+      "kind": "Rent",
+      "period": "2026-12",
+      "method": "M-Pesa",
+      "reference": "DEMO-0-0"
+    },
+    {
+      "id": "cff965a9-3305-447d-bb2e-f041691ebfdd",
+      "leaseId": "l1",
+      "amount": 30000,
+      "date": "2026-12-04",
+      "kind": "Rent",
+      "period": "2026-12",
+      "method": "M-Pesa",
+      "reference": "DEMO-0-1"
+    },
+    {
+      "id": "2b938efb-ee10-4030-9c23-0ea3e8325e00",
+      "leaseId": "l2",
+      "amount": 30000,
+      "date": "2026-12-05",
+      "kind": "Rent",
+      "period": "2026-12",
+      "method": "M-Pesa",
+      "reference": "DEMO-0-2"
+    },
+    {
+      "id": "397e0839-e9b9-4cd6-b1c6-0c95076f10b2",
+      "leaseId": "l3",
+      "amount": 45000,
+      "date": "2026-12-06",
+      "kind": "Rent",
+      "period": "2026-12",
+      "method": "M-Pesa",
+      "reference": "DEMO-0-3"
+    },
+    {
+      "id": "84115678-16cc-484d-8a36-d791ea4a8add",
+      "leaseId": "l4",
+      "amount": 30000,
+      "date": "2026-12-07",
+      "kind": "Rent",
+      "period": "2026-12",
+      "method": "M-Pesa",
+      "reference": "DEMO-0-4"
+    },
+    {
+      "id": "517041bf-e135-49eb-a84b-6053507ed6b8",
+      "leaseId": "l5",
+      "amount": 30000,
+      "date": "2026-12-08",
+      "kind": "Rent",
+      "period": "2026-12",
+      "method": "M-Pesa",
+      "reference": "DEMO-0-5"
+    },
+    {
+      "id": "97c1ba8b-c4cf-462a-8cd2-417be5859459",
+      "leaseId": "l6",
+      "amount": 30000,
+      "date": "2026-12-09",
+      "kind": "Rent",
+      "period": "2026-12",
+      "method": "M-Pesa",
+      "reference": "DEMO-0-6"
+    },
+    {
+      "id": "f2727732-f900-4b4a-9d70-2d6a707e0f9f",
+      "leaseId": "l7",
+      "amount": 45000,
+      "date": "2026-12-10",
+      "kind": "Rent",
+      "period": "2026-12",
+      "method": "M-Pesa",
+      "reference": "DEMO-0-7"
+    },
+    {
+      "id": "facc462b-6301-40f4-87ec-566df8710a2e",
+      "leaseId": "l0",
+      "amount": 30000,
+      "date": "2026-11-03",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-0"
+    },
+    {
+      "id": "97282c2e-e796-405f-a0e3-51770da6b4c3",
+      "leaseId": "l1",
+      "amount": 30000,
+      "date": "2026-11-04",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-1"
+    },
+    {
+      "id": "32c2c5c0-3d7e-4a55-b2bb-31526cc67bf9",
+      "leaseId": "l2",
+      "amount": 30000,
+      "date": "2026-11-05",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-2"
+    },
+    {
+      "id": "fb3a1d88-5f59-4cd0-810c-c80de3ebaec7",
+      "leaseId": "l3",
+      "amount": 45000,
+      "date": "2026-11-06",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-3"
+    },
+    {
+      "id": "180f5146-f1f2-4de5-947a-eeab5a143976",
+      "leaseId": "l4",
+      "amount": 30000,
+      "date": "2026-11-07",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-4"
+    },
+    {
+      "id": "8a120f84-d64e-4fcd-b31c-e80908b2ec37",
+      "leaseId": "l5",
+      "amount": 30000,
+      "date": "2026-11-08",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-5"
+    },
+    {
+      "id": "30d2c6d9-85b5-41bc-8a53-7ed5dc8f2a25",
+      "leaseId": "l6",
+      "amount": 30000,
+      "date": "2026-11-09",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-6"
+    },
+    {
+      "id": "c68befd6-fdeb-478b-b528-2c6d4e9fc5d4",
+      "leaseId": "l7",
+      "amount": 45000,
+      "date": "2026-11-10",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-7"
+    },
+    {
+      "id": "bad559fc-5cea-44f7-9fa0-1f05207a97f8",
+      "leaseId": "l8",
+      "amount": 30000,
+      "date": "2026-11-11",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-8"
+    },
+    {
+      "id": "ce029267-d64a-4fc4-bf12-4a7fba6b8cd3",
+      "leaseId": "l9",
+      "amount": 30000,
+      "date": "2026-11-12",
+      "kind": "Rent",
+      "period": "2026-11",
+      "method": "M-Pesa",
+      "reference": "DEMO-1-9"
+    },
+    {
+      "id": "2d11e11c-313f-441a-b6b6-be0e5425765c",
+      "leaseId": "l0",
+      "amount": 30000,
+      "date": "2026-10-03",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-0"
+    },
+    {
+      "id": "358135cb-199c-4384-b507-5aa61ae34200",
+      "leaseId": "l1",
+      "amount": 30000,
+      "date": "2026-10-04",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-1"
+    },
+    {
+      "id": "05182594-184e-4bca-92da-51224b04ea28",
+      "leaseId": "l2",
+      "amount": 30000,
+      "date": "2026-10-05",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-2"
+    },
+    {
+      "id": "7124ed7b-0abb-463d-a82b-d71be3f3bb3e",
+      "leaseId": "l3",
+      "amount": 45000,
+      "date": "2026-10-06",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-3"
+    },
+    {
+      "id": "f8eccd43-f0c1-474e-96ef-aa0767efe9eb",
+      "leaseId": "l4",
+      "amount": 30000,
+      "date": "2026-10-07",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-4"
+    },
+    {
+      "id": "93da89cf-cae2-499b-a179-ad0a4bd9776f",
+      "leaseId": "l5",
+      "amount": 30000,
+      "date": "2026-10-08",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-5"
+    },
+    {
+      "id": "601829b6-de20-483a-9b36-19c243bd38d0",
+      "leaseId": "l6",
+      "amount": 30000,
+      "date": "2026-10-09",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-6"
+    },
+    {
+      "id": "828ad3b9-4c93-4cae-8161-f5c4329926c1",
+      "leaseId": "l7",
+      "amount": 45000,
+      "date": "2026-10-10",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-7"
+    },
+    {
+      "id": "8951c833-e324-4d9f-8f90-69a435747390",
+      "leaseId": "l8",
+      "amount": 30000,
+      "date": "2026-10-11",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-8"
+    },
+    {
+      "id": "2e679ff4-bbf4-4594-bac0-99889da99f8d",
+      "leaseId": "l9",
+      "amount": 30000,
+      "date": "2026-10-12",
+      "kind": "Rent",
+      "period": "2026-10",
+      "method": "M-Pesa",
+      "reference": "DEMO-2-9"
+    },
+    {
+      "id": "8a598c68-827c-4a48-9bf7-55480870a467",
+      "leaseId": "l0",
+      "amount": 30000,
+      "date": "2026-09-03",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-0"
+    },
+    {
+      "id": "0ae8ba1f-2789-4568-b5de-768d576d0b89",
+      "leaseId": "l1",
+      "amount": 30000,
+      "date": "2026-09-04",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-1"
+    },
+    {
+      "id": "29ebe7f0-bffa-4ec2-94b6-77708872cfce",
+      "leaseId": "l2",
+      "amount": 30000,
+      "date": "2026-09-05",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-2"
+    },
+    {
+      "id": "c3350cb0-e75b-4dd8-a5f7-2c2d573b360c",
+      "leaseId": "l3",
+      "amount": 45000,
+      "date": "2026-09-06",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-3"
+    },
+    {
+      "id": "38f50dca-9892-4365-8324-0937d2db6d16",
+      "leaseId": "l4",
+      "amount": 30000,
+      "date": "2026-09-07",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-4"
+    },
+    {
+      "id": "606c2952-aea1-49ae-ae6c-a7852e7b74f9",
+      "leaseId": "l5",
+      "amount": 30000,
+      "date": "2026-09-08",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-5"
+    },
+    {
+      "id": "591f7cae-ccc8-4d1c-829e-7310becf45ac",
+      "leaseId": "l6",
+      "amount": 30000,
+      "date": "2026-09-09",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-6"
+    },
+    {
+      "id": "45ab974b-59dc-4c35-8c84-0801c2260030",
+      "leaseId": "l7",
+      "amount": 45000,
+      "date": "2026-09-10",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-7"
+    },
+    {
+      "id": "8c321a44-a324-4ef6-af45-b28c6b9f7bf2",
+      "leaseId": "l8",
+      "amount": 30000,
+      "date": "2026-09-11",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-8"
+    },
+    {
+      "id": "912e6080-b52b-444f-bbcb-856ac0fc6bb0",
+      "leaseId": "l9",
+      "amount": 30000,
+      "date": "2026-09-12",
+      "kind": "Rent",
+      "period": "2026-09",
+      "method": "M-Pesa",
+      "reference": "DEMO-3-9"
+    },
+    {
+      "id": "45664456-baeb-4a38-8ab1-2d4bdb67263d",
+      "leaseId": "l0",
+      "amount": 30000,
+      "date": "2026-08-03",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-0"
+    },
+    {
+      "id": "31001db4-b1d2-4351-8258-5d5ee60f22d5",
+      "leaseId": "l1",
+      "amount": 30000,
+      "date": "2026-08-04",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-1"
+    },
+    {
+      "id": "c502e40b-b2bf-4505-9ae8-5ce699ac2e2c",
+      "leaseId": "l2",
+      "amount": 30000,
+      "date": "2026-08-05",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-2"
+    },
+    {
+      "id": "b11c9bdf-ea76-4f72-b211-b2028b89d5ff",
+      "leaseId": "l3",
+      "amount": 45000,
+      "date": "2026-08-06",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-3"
+    },
+    {
+      "id": "d2c7c658-121e-4890-88f5-cd4b9aec5edc",
+      "leaseId": "l4",
+      "amount": 30000,
+      "date": "2026-08-07",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-4"
+    },
+    {
+      "id": "af6375ad-f634-4660-a8d9-feff6e0f979c",
+      "leaseId": "l5",
+      "amount": 30000,
+      "date": "2026-08-08",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-5"
+    },
+    {
+      "id": "b71eb1b1-0571-4cab-9f14-3c026bf15ed5",
+      "leaseId": "l6",
+      "amount": 30000,
+      "date": "2026-08-09",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-6"
+    },
+    {
+      "id": "add269bd-b273-452f-9460-8434c2b0d7ae",
+      "leaseId": "l7",
+      "amount": 45000,
+      "date": "2026-08-10",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-7"
+    },
+    {
+      "id": "adcd7d27-66fb-41e9-b0b4-afe76efb4e3a",
+      "leaseId": "l8",
+      "amount": 30000,
+      "date": "2026-08-11",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-8"
+    },
+    {
+      "id": "7b59a6be-17cb-4e86-8eff-75463ab81039",
+      "leaseId": "l9",
+      "amount": 30000,
+      "date": "2026-08-12",
+      "kind": "Rent",
+      "period": "2026-08",
+      "method": "M-Pesa",
+      "reference": "DEMO-4-9"
+    },
+    {
+      "id": "e12498fa-39d8-4f82-bdb7-9477bbfa06f7",
+      "leaseId": "l0",
+      "amount": 30000,
+      "date": "2026-07-03",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-0"
+    },
+    {
+      "id": "e0177a3f-8ffb-4cbf-95cb-eacaabcfb75a",
+      "leaseId": "l1",
+      "amount": 30000,
+      "date": "2026-07-04",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-1"
+    },
+    {
+      "id": "3dfaac92-8ed0-4296-8316-e334f530d505",
+      "leaseId": "l2",
+      "amount": 30000,
+      "date": "2026-07-05",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-2"
+    },
+    {
+      "id": "9e660953-d675-4cf1-9073-d391075bf817",
+      "leaseId": "l3",
+      "amount": 45000,
+      "date": "2026-07-06",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-3"
+    },
+    {
+      "id": "b7b32683-4907-40a6-8128-a42b36a87527",
+      "leaseId": "l4",
+      "amount": 30000,
+      "date": "2026-07-07",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-4"
+    },
+    {
+      "id": "9193c2df-7c5f-499c-82c0-5b500c72fe5e",
+      "leaseId": "l5",
+      "amount": 30000,
+      "date": "2026-07-08",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-5"
+    },
+    {
+      "id": "c8b18bf4-444e-49b5-9a97-dcf67367c08d",
+      "leaseId": "l6",
+      "amount": 30000,
+      "date": "2026-07-09",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-6"
+    },
+    {
+      "id": "0474fa26-21d6-4537-b8a4-775f68317653",
+      "leaseId": "l7",
+      "amount": 45000,
+      "date": "2026-07-10",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-7"
+    },
+    {
+      "id": "effb12c6-8b7b-4792-8a73-e816cba3cd3d",
+      "leaseId": "l8",
+      "amount": 30000,
+      "date": "2026-07-11",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-8"
+    },
+    {
+      "id": "c1228e87-05f2-4643-834e-78edf9b7ac50",
+      "leaseId": "l9",
+      "amount": 30000,
+      "date": "2026-07-12",
+      "kind": "Rent",
+      "period": "2026-07",
+      "method": "M-Pesa",
+      "reference": "DEMO-5-9"
+    }
+  ],
+  "expenses": [
+    {
+      "id": "3f54edda-acda-438d-b88d-90073a886bcd",
+      "description": "Common area cleaning",
+      "amount": 12000,
+      "date": "2026-12-18",
+      "category": "Cleaning"
+    }
+  ],
+  "maintenance": [
+    {
+      "id": "1f1ae6d4-a1c5-461b-a303-fbf027011df6",
+      "unitId": "u10",
+      "description": "Plumbing repair",
+      "priority": "High",
+      "status": "Open",
+      "date": "2026-12-18"
+    }
+  ],
+  "demo": true
+}
