@@ -36,6 +36,16 @@ test('authenticated workspace, permissions, audit and notifications',async t=>{
  t.after(()=>{app.server.close();store.close()});
  const base='http://127.0.0.1:'+app.server.address().port,origin='http://localhost:3000';
  assert.equal((await fetch(base+'/healthz')).status,200);
+ const loginPage=await fetch(base+'/login');
+ assert.equal(loginPage.status,200);
+ assert.match(await loginPage.text(),/Owner &amp; manager portal/);
+ for(const asset of ['/login.css','/login.js'])assert.equal((await fetch(base+asset)).status,200);
+ const manager=store.createUser({name:'Test Manager',email:'manager@example.test',role:'manager',password});
+ const managerLogin=await fetch(base+'/api/login',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({email:manager.email,password})});
+ assert.equal(managerLogin.status,200);
+ assert.equal((await managerLogin.json()).user.role,'manager');
+ const managerCookie=managerLogin.headers.get('set-cookie').split(';')[0];
+ assert.equal((await fetch(base+'/api/users',{headers:{cookie:managerCookie}})).status,403);
  assert.equal((await fetch(base+'/api/data')).status,401);
  const login=await fetch(base+'/api/login',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({email:'admin@example.test',password})});
  assert.equal(login.status,200);const session=await login.json(),cookie=login.headers.get('set-cookie').split(';')[0];

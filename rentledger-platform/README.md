@@ -14,7 +14,9 @@ $env:INITIAL_ADMIN_PASSWORD = "replace-with-a-unique-long-password"
 npm start
 ```
 
-Open http://localhost:3000. The first startup creates the administrator and an empty property workspace. Set property details in Settings. The bootstrap credentials are ignored once any user exists. Remove the environment variables after initial setup.
+Open http://localhost:3000/login to access the owner and manager sign-in page. The first startup creates the administrator (owner) and an empty property workspace. Set property details in Settings. The bootstrap credentials are ignored once any user exists. Remove the environment variables after initial setup.
+
+To give a manager access, sign in as the owner, open Account, select Manage team accounts, and create an account with the manager role. Both roles use the same sign-in page and receive permissions from their assigned account.
 
 For other shells, set the equivalent environment variables before starting. Set `DATABASE_PATH`, `PORT` and `HOST` to override local defaults.
 
