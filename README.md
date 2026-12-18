@@ -1,21 +1,46 @@
 # RentLedger Studio
 
-## Deployable platform
+Apartment rental management for owners and property managers. The deployable platform brings units, tenants, leases, payments, expenses, maintenance and reporting into one workspace.
 
-The full multi-user application is in [`rentledger-platform/`](rentledger-platform/README.md). It includes authentication, role permissions, SQLite records, notification sounds, backups and Docker deployment configuration. Follow its README to deploy.
+## Choose a version
 
-A local apartment rental management workspace with architectural styling, tenant records, leases, rent ledgers, payments, expenses and maintenance.
+| Version | Use |
+| --- | --- |
+| [RentLedger Platform](rentledger-platform/README.md) | Multi-user application with authentication, SQLite, role permissions, notifications and Docker deployment. Recommended for ongoing development. |
+| [RentLedger Studio](rentledger-studio/README.md) | Local, single-operator prototype. No authentication. |
+| [Standalone HTML](RentLedger-Studio.html) | Open directly in a browser for an offline prototype with browser-local storage. |
 
-## Preview
+## Start the platform locally
 
-Open `RentLedger-Studio.html` in a current desktop browser. Records are stored locally in the browser. Use Settings to export backups and replace the sample data.
+Install Node.js 24 or newer, then open a terminal in the repository root.
 
-## Source
+```powershell
+cd rentledger-platform
+$env:INITIAL_ADMIN_EMAIL = "owner@example.com"
+$env:INITIAL_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Initial admin password (12+ characters)' -AsSecureString)).Password
+npm start
+```
 
-The `rentledger-studio/` folder contains the Node.js server and source files. Run `npm start` in that folder, then visit `http://localhost:3000`. No third-party packages are required.
+Visit [http://localhost:3000/login](http://localhost:3000/login). The first startup creates the owner account. After setup, remove the bootstrap environment variables and create manager accounts under **Account → Manage team accounts**.
 
-Run `node build-standalone.js` in that folder to rebuild the standalone HTML in the parent directory.
+## Try the Windows demo
 
-## Privacy
+With Node.js 24 or newer installed, run `rentledger-platform/Start-Login-Preview.cmd` and keep its window open. Visit [http://127.0.0.1:3217/login](http://127.0.0.1:3217/login). Demo credentials are in the [platform guide](rentledger-platform/README.md#windows-live-preview). The demo uses temporary in-memory records.
 
-This is a local single-operator prototype. It has no authentication or encryption at rest. Do not commit real tenant records or expose the server publicly. The sample records are fictional. The illustrative architectural photo is from Unsplash under its license; see `rentledger-studio/README.md` for credit.
+## Deploy and maintain
+
+Follow the [platform deployment guide](rentledger-platform/README.md#deploy-with-docker-compose) for Docker Compose, HTTPS and environment configuration. The guide also covers roles, backups, restoration, notifications and security limitations.
+
+Run the automated tests from the platform folder.
+
+```sh
+npm test
+```
+
+## Privacy and security
+
+Keep tenant records, database files, backups and `.env` secrets out of Git. The prototype versions lack authentication and should not be exposed publicly. For production, use HTTPS, encrypted storage, restricted backups and an independent security review. The platform does not currently include MFA.
+
+## Credits
+
+The architectural photograph is from [Unsplash](https://images.unsplash.com/photo-1600585154340-be6161a56a0c) under the [Unsplash License](https://unsplash.com/license).
