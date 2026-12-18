@@ -1,5 +1,9 @@
 # RentLedger Studio
 
+## Deployable platform
+
+The full multi-user application is in [`rentledger-platform/`](rentledger-platform/README.md). It includes authentication, role permissions, SQLite records, notification sounds, backups and Docker deployment configuration. Follow its README to deploy.
+
 A local apartment rental management workspace with architectural styling, tenant records, leases, rent ledgers, payments, expenses and maintenance.
 
 ## Preview

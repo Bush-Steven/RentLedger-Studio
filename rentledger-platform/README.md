@@ -1,0 +1,82 @@
+# RentLedger Platform
+
+A single-property, multi-user rental management application. The architectural dashboard includes units, tenants, leases, rent ledgers, payments, expenses, maintenance, statements, analytics and an audit log. SQLite stores records and accounts on the server.
+
+## Local development
+
+Use Node.js 24 or newer. No third-party npm packages are required.
+
+PowerShell example
+
+```powershell
+$env:INITIAL_ADMIN_EMAIL = "admin@example.com"
+$env:INITIAL_ADMIN_PASSWORD = "replace-with-a-unique-long-password"
+npm start
+```
+
+Open http://localhost:3000. The first startup creates the administrator and an empty property workspace. Set property details in Settings. The bootstrap credentials are ignored once any user exists. Remove the environment variables after initial setup.
+
+For other shells, set the equivalent environment variables before starting. Set `DATABASE_PATH`, `PORT` and `HOST` to override local defaults.
+
+## Deploy with Docker Compose
+
+1. Provision a host with Docker Compose, a public domain pointing to it, and inbound ports 80 and 443 available.
+2. Copy `.env.example` to `.env`. Set `DOMAIN`, `INITIAL_ADMIN_EMAIL` and a unique `INITIAL_ADMIN_PASSWORD` of at least 12 characters. Keep this file private.
+3. Run `docker compose up -d --build`.
+4. Open `https://YOUR_DOMAIN` and sign in. Caddy obtains TLS certificates when DNS and ports are configured correctly.
+5. Remove the bootstrap password from `.env` after initialization and recreate the app with `docker compose up -d --force-recreate app`. Use Account to create team accounts and change the initial password.
+
+The app runs behind Caddy and is not directly exposed. The named volume `app_data` holds the database. Preserve it during upgrades. This deployment supports one app replica on one host.
+
+## Roles
+
+| Role | Access |
+| --- | --- |
+| Admin | All records, settings, backups and team accounts |
+| Manager | Manage property records and view audit history |
+| Accountant | Manage payments and expenses, read financial records and tenant names |
+| Viewer | Read dashboards and records with tenant details limited to names |
+
+Admins manage accounts from the Account button. Password changes revoke existing sessions. Account creation and changes are audited. Admins should share temporary passwords through a secure channel.
+
+## Notifications and sounds
+
+The bell shows payment and maintenance events, upcoming lease expirations and monthly rent still due after the fifth day. The server scans every 15 minutes and when notifications are requested. Each event is deduplicated; read status is per user.
+
+Select **Enable sounds** in Notifications to enable distinct tones. Browsers require a user gesture to unlock audio. Sounds play while the application is open and polling. They may be suppressed by browser or device settings. This release does not send email, SMS or background push notifications.
+
+## Data and backups
+
+Use Settings to export or restore workspace JSON. A restore replaces workspace records and settings and creates server audit entries. Account credentials, sessions, notifications and the original audit history are not restored from JSON. Legacy RentLedger backups can be imported by an administrator.
+
+For a complete database backup, use the SQLite online backup utility
+
+```sh
+docker compose exec app node backup.js /data/backup-2026-12-18.sqlite
+```
+
+Copy the backup off the host to encrypted, access-controlled storage. Do not rely on a backup stored only in the application volume. Schedule backups externally and test restoration regularly.
+
+For example, copy the backup from the container with `docker compose cp app:/data/backup-2026-12-18.sqlite ./backup-2026-12-18.sqlite`.
+
+To restore a full backup, stop the application, preserve the current volume, and replace the database in the volume with the backup. Remove stale SQLite WAL and SHM files only after the app is stopped and the replacement is verified. Restore ownership to the container's `node` user before restarting. Full backups contain password hashes and private tenant data.
+
+## Security and operations
+
+Passwords use salted scrypt hashes. Sessions use random tokens stored as hashes, HTTP-only SameSite cookies, CSRF checks and expiry. Production cookies require HTTPS. Login attempts are rate limited in process. The server validates record relationships and uses SQLite transactions with revision checks to prevent lost updates.
+
+The Compose deployment trusts the forwarding header from its private Caddy proxy for login rate limiting. Only set `TRUST_PROXY=1` when the application is reachable exclusively through a trusted proxy that sanitizes forwarding headers.
+
+Before handling real tenant data, arrange encrypted host storage, restricted backups, monitoring, patching, a retention policy and an independent security review. This release has no MFA, external identity provider or automated disaster recovery. Avoid collecting ID numbers unless necessary. Do not expose the app directly to the internet or run multiple replicas against the same SQLite volume.
+
+## Accounting assumptions
+
+Rent is charged for every calendar month touched by a non-pending lease, without daily proration. Editing a lease rent changes historical calculated charges. Receipts are allocated to a billing month. Deposits and refunds are tracked separately. Payments are manually recorded. There is no live M-Pesa or bank connection.
+
+## Tests
+
+Run `npm test` to exercise authentication, CSRF, roles, record validation, concurrent revisions, audit events and notifications.
+
+## Photo credit
+
+The illustrative architectural photograph is from [Unsplash](https://images.unsplash.com/photo-1600585154340-be6161a56a0c) under the [Unsplash License](https://unsplash.com/license). Replace it in Settings with a photo of your property.
