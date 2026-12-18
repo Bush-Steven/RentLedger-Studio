@@ -1,5 +1,13 @@
 # RentLedger Studio
 
+## GitHub Pages demo
+
+[Open RentLedger](https://bush-steven.github.io/RentLedger-Studio/) to explore the browser-only demo. Choose a demo owner or manager on the sign-in screen. Demo data stays in the current browser. Never enter real credentials or tenant information.
+
+GitHub Pages hosts static files. The secure multi-user platform requires the Node.js server and persistent SQLite storage described below.
+
+To refresh the published demo after changing the platform UI, run `node scripts/build-pages.cjs` from the repository root, then `node scripts/test-pages.cjs`. Commit the generated `index.html`, `pages/` and `.nojekyll` files to publish them.
+
 Apartment rental management for owners and property managers. The deployable platform brings units, tenants, leases, payments, expenses, maintenance and reporting into one workspace.
 
 ## Choose a version

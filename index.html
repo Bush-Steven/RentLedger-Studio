@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#e9dfcf">
+ <title>Sign in · RentLedger</title>
+ <link rel="stylesheet" href="./pages/login.css">
+ <link rel="stylesheet" href="./pages/demo.css">
+ <script src="./pages/demo-api.js" defer></script>
+ <script src="./pages/login.js" defer></script>
+</head>
+<body>
+ <main class="login-shell">
+  <section class="login-panel" aria-labelledby="loginTitle">
+   <div class="wordmark">
+    <svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 33h30M8 33V15L20 6l12 9v18M15 33V21h10v12M12 15l8-6 8 6"/></svg>
+    <span>RENTLEDGER</span>
+   </div>
+   <div class="login-content">
+    <p class="pages-notice">GitHub Pages demo · Browser-only data. Never enter real credentials or tenant information.</p>
+    <div class="demo-choices"><button type="button" data-demo-role="admin">Enter as demo owner</button><button type="button" data-demo-role="manager">Enter as demo manager</button></div>
+    <p class="eyebrow"><span></span> Property workspace</p>
+    <h1 id="loginTitle">Welcome back.</h1>
+    <p class="intro">Sign in to manage your property, tenants and rental records.</p>
+    <form id="signInForm">
+     <label for="email">Email address</label>
+     <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+     <label for="password">Password</label>
+     <div class="password-wrap">
+      <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      <button type="button" id="togglePassword" aria-label="Show password" aria-pressed="false">Show</button>
+     </div>
+     <p id="loginError" class="error" role="alert"></p>
+     <button class="submit" type="submit" id="submitLogin"><span>Sign in</span><span aria-hidden="true">→</span></button>
+    </form>
+    <p class="help">Need access or a password reset? Contact your property owner or administrator.</p>
+   </div>
+   <div class="panel-footer"><span class="lock" aria-hidden="true">◇</span> Secure workspace access</div>
+  </section>
+  <aside class="property-panel" aria-label="RentLedger property management">
+   <div class="property-top"><span>RENTLEDGER STUDIO</span><span>01 / ACCESS</span></div>
+   <div class="property-caption">
+    <p class="eyebrow light"><span></span> Owner &amp; manager portal</p>
+    <h2>Property management,<br>beautifully organized.</h2>
+    <p>One workspace for your apartments, people and finances.</p>
+   </div>
+  </aside>
+ </main>
+</body>
+</html>
