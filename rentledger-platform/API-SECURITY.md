@@ -17,6 +17,10 @@ This review covers the application routes in `server.js` and their storage opera
 | `GET /api/notifications` | Signed in | Per-user read state, bounded response, throttled scanning |
 | `POST /api/notifications/read` | Signed in | Origin and CSRF checks, read state tied to the signed-in user |
 | `POST /api/password` | Signed in | Origin and CSRF checks, attempt limit, current password verification, session revocation |
+| `GET /api/agreements` | Admin or manager | Role check, optional validated lease ID, bounded list |
+| `POST /api/agreements` | Admin or manager | Role, origin and CSRF checks, validated terms, immutable snapshot |
+| `GET /api/agreements/:id` | Admin or manager | Role check and validated ID |
+| `POST /api/agreements/:id/signed` | Admin or manager | Role, origin and CSRF checks, explicit paper-copy confirmation, signing date validation |
 | `GET /api/users` | Admin | Server-side role check |
 | `POST /api/users` | Admin | Role, origin and CSRF checks, password validation |
 | `PATCH /api/users/:id` | Admin | Role, origin and CSRF checks, session revocation |

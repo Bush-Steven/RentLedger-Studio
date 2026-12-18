@@ -158,7 +158,7 @@ function cells(k,x){
 function records(){
  const singular={units:'unit',tenants:'tenant',leases:'lease',payments:'payment',expenses:'expense',maintenance:'request'}[page];
  const descriptions={units:'Manage apartments and their rental status.',tenants:'Keep contact details for your tenants.',leases:'Track agreements, deposits and lease dates.',payments:'Track rent receipts and payment references.',expenses:'Record property operating costs.',maintenance:'Track repairs and their progress.'};
- $('#content').innerHTML=head('Property records',pages[page],descriptions[page],'<button class="primary" data-add="'+page+'">+ Add '+singular+'</button>')+
+ $('#content').innerHTML=head('Property records',pages[page],descriptions[page],(page==='leases'&&['admin','manager'].includes(platformUser?.role)?'<button class="secondary" data-agreements>Agreements</button> ':'')+'<button class="primary" data-add="'+page+'">+ Add '+singular+'</button>')+
  '<section class="card table-card"><div class="toolbar"><input id="search" placeholder="Search records…" aria-label="Search records" value="'+esc(query)+'">'+
  (['units','leases','maintenance'].includes(page)?'<select id="filter" aria-label="Filter status"><option value="">All statuses</option>'+({units:['Occupied','Vacant','Maintenance'],leases:['Active','Pending','Ended'],maintenance:['Open','In progress','Resolved']}[page]).map(s=>'<option '+(s===filter?'selected':'')+'>'+s+'</option>').join('')+'</select>':'')+
  '</div><div id="recordTable"></div></section>';
@@ -169,7 +169,7 @@ function records(){
 function drawRows(){
  let rows=data[page].filter(x=>(!filter||(page==='units'?status(x):x.status)===filter)&&cells(page,x).join(' ').replace(/<[^>]*>/g,'').toLowerCase().includes(query.toLowerCase()));
  if(['payments','expenses','maintenance'].includes(page))rows=rows.slice().sort((a,b)=>b.date.localeCompare(a.date));
- $('#recordTable').innerHTML=table([...columns[page],''],rows.map(x=>[...cells(page,x),(page==='leases'?'<button class="link-button" data-statement="'+esc(x.id)+'">Statement</button> ':'')+(canEdit(page)?'<button class="link-button" data-edit="'+esc(x.id)+'">Edit</button> <button class="link-button" data-delete="'+esc(x.id)+'">Delete</button>':'')]));
+ $('#recordTable').innerHTML=table([...columns[page],''],rows.map(x=>[...cells(page,x),(page==='leases'?'<button class="link-button" data-statement="'+esc(x.id)+'">Statement</button> '+(['admin','manager'].includes(platformUser?.role)?'<button class="link-button" data-agreement="'+esc(x.id)+'">Agreement</button> ':''):'')+(canEdit(page)?'<button class="link-button" data-edit="'+esc(x.id)+'">Edit</button> <button class="link-button" data-delete="'+esc(x.id)+'">Delete</button>':'')]));
 }
 const field=(key,label,type='text',extra={})=>({key,label,type,...extra});
 const choices=(key,label,options)=>field(key,label,'select',{options});

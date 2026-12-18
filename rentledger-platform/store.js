@@ -3,6 +3,7 @@ const crypto=require('node:crypto');
 const fs=require('node:fs');
 const path=require('node:path');
 const {collections,validate,buildAudit,redactAudit}=require('./domain');
+const {createAgreement}=require('./agreement');
 const roles=['admin','manager','accountant','viewer'];
 const hashToken=s=>crypto.createHash('sha256').update(s).digest('hex');
 const token=()=>crypto.randomBytes(32).toString('hex');
@@ -48,6 +49,7 @@ function openStore(filename){
  CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, time TEXT NOT NULL, actor TEXT NOT NULL, body TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY, dedupe TEXT NOT NULL UNIQUE, time TEXT NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS notification_reads (user_id TEXT NOT NULL REFERENCES users(id), notification_id TEXT NOT NULL REFERENCES notifications(id), PRIMARY KEY(user_id,notification_id));
+ CREATE TABLE IF NOT EXISTS agreements (id TEXT PRIMARY KEY, lease_id TEXT NOT NULL, body TEXT NOT NULL, signed_date TEXT, signed_by TEXT, signed_at TEXT);
  CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
  CREATE INDEX IF NOT EXISTS notification_time ON notifications(time);`);
  if(!db.prepare('PRAGMA table_info(sessions)').all().some(c=>c.name==='last_seen')){
@@ -179,6 +181,40 @@ function openStore(filename){
   if(id==='all')db.prepare('INSERT OR IGNORE INTO notification_reads SELECT ?,id FROM notifications').run(userId);
   else db.prepare('INSERT OR IGNORE INTO notification_reads SELECT ?,id FROM notifications WHERE id=?').run(userId,id);
  }
+ function agreementAudit(actor,action,id){
+  const time=new Date().toISOString(),body={time,actor:actor.name,actorId:actor.id,collection:'agreements',recordId:id,action,before:null,after:null};
+  db.prepare('INSERT INTO audit(time,actor,body) VALUES(?,?,?)').run(time,actor.id,JSON.stringify(body));
+ }
+ function saveAgreement(leaseId,terms,actor){
+  if(!['admin','manager'].includes(actor.role))fail('Agreement access required',403);
+  return transaction(()=>{
+   const a=createAgreement(read(),leaseId,terms,actor);
+   db.prepare('INSERT INTO agreements(id,lease_id,body) VALUES(?,?,?)').run(a.id,a.leaseId,JSON.stringify(a));
+   agreementAudit(actor,'Created',a.id);return a;
+  });
+ }
+ function getAgreement(id){
+  const row=db.prepare('SELECT * FROM agreements WHERE id=?').get(id);
+  if(!row)fail('Agreement not found',404);
+  return {...JSON.parse(row.body),signedDate:row.signed_date,signedAt:row.signed_at};
+ }
+ function listAgreements(leaseId){
+  const rows=leaseId?db.prepare('SELECT id FROM agreements WHERE lease_id=? ORDER BY rowid DESC LIMIT 500').all(leaseId):
+   db.prepare('SELECT id FROM agreements ORDER BY rowid DESC LIMIT 500').all();
+  return rows.map(r=>{const a=getAgreement(r.id);return {id:a.id,leaseId:a.leaseId,createdAt:a.createdAt,tenantName:a.tenantName,unitName:a.unitName,signedDate:a.signedDate}});
+ }
+ function recordSignedAgreement(id,date,actor){
+  if(!['admin','manager'].includes(actor.role))fail('Agreement access required',403);
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)
+   fail('Invalid signing date');
+  return transaction(()=>{
+   const a=getAgreement(id),today=new Date().toISOString().slice(0,10);
+   if(date<a.createdAt.slice(0,10)||date>today)fail('Signing date must be between creation and today');
+   if(a.signedDate)fail('A signed copy has already been recorded',409);
+   db.prepare('UPDATE agreements SET signed_date=?,signed_by=?,signed_at=? WHERE id=?').run(date,actor.id,new Date().toISOString(),id);
+   agreementAudit(actor,'Signed copy recorded',id);return getAgreement(id);
+  });
+ }
  function listUsers(){return db.prepare('SELECT id,email,name,role,enabled FROM users ORDER BY name').all().map(publicUser)}
  function updateUser(id,patch,actor){
   const u=db.prepare('SELECT * FROM users WHERE id=?').get(id);if(!u)fail('User not found',404);
@@ -209,6 +245,6 @@ function openStore(filename){
    db.prepare('DELETE FROM sessions WHERE user_id=?').run(userId);securityAudit(u,'Changed password',u);
   });
  }
- return {db,bootstrap,login,loginAsync,session,touchSession,logout,read,project,write,scan,notifications,markRead,createUser,securityAudit,listUsers,updateUser,changePassword,changePasswordAsync,close:()=>db.close()};
+ return {db,bootstrap,login,loginAsync,session,touchSession,logout,read,project,write,scan,notifications,markRead,saveAgreement,getAgreement,listAgreements,recordSignedAgreement,createUser,securityAudit,listUsers,updateUser,changePassword,changePasswordAsync,close:()=>db.close()};
 }
 module.exports={openStore,roles,passwordHash,verifyPassword};

@@ -9,6 +9,7 @@ const staticFiles=new Map([
  ['/','index.html'],['/index.html','index.html'],['/app.js','app.js'],['/platform.js','platform.js'],
  ['/style.css','style.css'],['/studio.css','studio.css'],['/hero.jpg','hero.jpg'],
  ['/login','login.html'],['/login.html','login.html'],['/login.css','login.css'],['/login.js','login.js']
+ ,['/agreements.js','agreements.js'],['/agreement.css','agreement.css']
 ]);
 const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',jpg:'image/jpeg'};
 function createServer(options={}){
@@ -112,6 +113,26 @@ function createServer(options={}){
     if(passwordChecks>=2)error('Password service busy. Try again shortly.',503);
     passwordChecks++;try{await store.changePasswordAsync(user.id,b.current,b.password)}finally{passwordChecks--}
     return json(res,200,{ok:true},{'Set-Cookie':expired});
+   }
+   if(p==='/api/agreements'||p.startsWith('/api/agreements/')){
+    if(!['admin','manager'].includes(user.role))error('Agreement access required',403);
+    if(p==='/api/agreements'&&method==='GET'){
+     const leaseId=url.searchParams.get('leaseId');
+     if(leaseId&&!/^[A-Za-z0-9_-]{1,80}$/.test(leaseId))error('Invalid lease ID');
+     return json(res,200,store.listAgreements(leaseId));
+    }
+    if(p==='/api/agreements'&&method==='POST'){
+     const b=await body(req);
+     if(typeof b.leaseId!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(b.leaseId))error('Invalid lease ID');
+     return json(res,201,store.saveAgreement(b.leaseId,b.terms,user));
+    }
+    const match=p.match(/^\/api\/agreements\/([a-f0-9-]{36})(\/signed)?$/);
+    if(match&&!match[2]&&method==='GET')return json(res,200,store.getAgreement(match[1]));
+    if(match&&match[2]&&method==='POST'){
+     const b=await body(req);
+     if(b.confirmSignedCopy!==true)error('Confirm that the signed paper copy is held separately');
+     return json(res,200,store.recordSignedAgreement(match[1],b.signedDate,user));
+    }
    }
    if(p==='/api/users'||p.startsWith('/api/users/')){
     if(user.role!=='admin')error('Administrator access required',403);

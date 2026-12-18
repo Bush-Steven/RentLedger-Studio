@@ -1,0 +1,24 @@
+#agreementDialog{width:min(780px,95vw);max-height:92vh;overflow:auto}
+.agreement-warning{background:#f7e7c7;border:1px solid #ddc49a;color:#5e4522;padding:12px;border-radius:10px;margin:12px 0;font-size:13px}
+.agreement-list{display:grid;gap:8px;margin-top:16px}
+.agreement-row{display:grid;gap:3px;text-align:left;border:1px solid #d8ccba;background:#fffaf2;border-radius:10px;padding:12px;color:inherit}
+.agreement-row small{color:#655e52}
+#agreementForm textarea{font:inherit;border:1px solid #d8ccba;border-radius:8px;background:#fffaf2;padding:9px;resize:vertical;width:100%}
+.agreement-document{background:white;color:#222;margin:18px 0;padding:clamp(16px,4vw,36px);border:1px solid #ded6c9;border-radius:8px;font:15px/1.6 Georgia,serif}
+.agreement-document header{border-bottom:1px solid #bbb;padding-bottom:14px;margin-bottom:20px}
+.agreement-document header>p:first-child{font:700 11px/1.5 Arial,sans-serif;letter-spacing:2px}
+.agreement-document h1{font-size:30px;margin:8px 0}
+.agreement-document h2{font-size:20px;margin:20px 0 5px}
+.agreement-document h3{font-size:16px}
+.agreement-document section p{white-space:pre-wrap;overflow-wrap:anywhere}
+.signature-block{margin:18px 0;break-inside:avoid;page-break-inside:avoid}
+.signature-block p{margin:5px 0}
+@media print{
+ body:has(#agreementDialog[open]){display:block!important;background:white!important;margin:0!important}
+ body:has(#agreementDialog[open]) > :not(#agreementDialog){display:none!important}
+ #agreementDialog[open]{display:block;position:static;inset:auto;width:100%;max-width:none;max-height:none;overflow:visible;border:0;box-shadow:none;padding:0;margin:0;background:white}
+ #agreementDialog::backdrop{display:none}
+ #agreementDialog .agreement-tools{display:none!important}
+ .agreement-document{border:0;border-radius:0;margin:0;padding:0;font-size:11pt}
+ .agreement-document h2{break-after:avoid}
+}

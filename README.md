@@ -10,7 +10,7 @@ To refresh the published demo after changing the platform UI, run `node scripts/
 
 Apartment rental management for owners and property managers. The deployable platform brings units, tenants, leases, payments, expenses, maintenance and reporting into one workspace.
 
-## Choose a version
+Kenyan residential tenancy agreements can be prepared under **Leases → Agreements**. Print or save them as PDF for handwritten signatures and witnesses. Review the template with a Kenyan advocate before use.\n\n## Choose a version
 
 | Version | Use |
 | --- | --- |

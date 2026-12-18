@@ -54,6 +54,16 @@ The app runs behind Caddy and is not directly exposed. The named volume `app_dat
 
 Admins manage accounts from the Account button. Password changes revoke existing sessions. Account creation and changes are audited. Admins should share temporary passwords through a secure channel.
 
+## Kenya tenancy agreements
+
+Owners and managers can open **Leases → Agreements**, or select **Agreement** on a lease. Prepare a draft using the lease, tenant and unit records, then complete the landlord details, service addresses, payment terms, utilities, deposit terms, notice terms, house rules and inventory. Add joint tenant names one per line if needed.
+
+Preview the saved snapshot and select **Print / save PDF**. Each signatory has a signature and witness block. Arrange for the witness to be present when that person signs. After all parties have signed, record the signing date in RentLedger. Keep the actual signed paper or scanned copy securely outside this application. Recording a date does not verify or upload a signature.
+
+The template is for Kenyan residential tenancies and requires review by a Kenyan advocate before use. Confirm applicable notice, deposit, stamping, registration and execution requirements for the particular tenancy. The template does not determine whether the Rent Restriction Act applies. Later changes to a lease do not alter an existing agreement snapshot. Prepare a new draft for revised terms.
+
+Agreement snapshots are included in full SQLite backups. Workspace JSON exports do not include them. Only admins and managers can access agreements.
+
 ## Notifications and sounds
 
 The bell shows payment and maintenance events, upcoming lease expirations and monthly rent still due after the fifth day. The server scans every 15 minutes and when notifications are requested. Each event is deduplicated; read status is per user.
