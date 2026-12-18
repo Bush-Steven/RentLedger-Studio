@@ -1,5 +1,10 @@
 const P=s=>document.querySelector(s);
 let platformUser=null,csrf='',lastNotificationIds=null,audioContext=null,pollTimer=null;
+let lastActivity=0;
+for(const event of ['pointerdown','keydown','touchstart'])document.addEventListener(event,e=>{
+ if(!e.isTrusted||!platformUser||Date.now()-lastActivity<300000)return;
+ lastActivity=Date.now();api('/api/activity',{method:'POST',body:{}}).catch(()=>{});
+},{passive:true});
 async function api(path,options={}){
  const headers={...(options.body!==undefined?{'Content-Type':'application/json'}:{}),...(csrf?{'X-CSRF-Token':csrf}:{})};
  const r=await fetch(path,{method:options.method||'GET',headers,credentials:'same-origin',body:options.body===undefined?undefined:JSON.stringify(options.body)});
@@ -32,7 +37,7 @@ function platformDecorate(){
  }
 }
 async function signedIn(result){
- platformUser=result.user;csrf=result.csrf;
+ platformUser=result.user;csrf=result.csrf;lastActivity=Date.now();
  await load();await refreshNotifications();
  clearInterval(pollTimer);pollTimer=setInterval(()=>refreshNotifications().catch(()=>{}),60000);
 }

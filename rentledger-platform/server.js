@@ -22,7 +22,7 @@ function createServer(options={}){
  const origins=new Set(env.PUBLIC_ORIGIN?[env.PUBLIC_ORIGIN]:['http://localhost:'+port,'http://127.0.0.1:'+port]);
  const store=options.store||openStore(env.DATABASE_PATH||path.join(__dirname,'data','rentledger.sqlite'));
  store.bootstrap(env.INITIAL_ADMIN_EMAIL,env.INITIAL_ADMIN_PASSWORD);
- const attempts=new Map();
+ const attempts=new Map(),traffic=new Map();
  const cookieName=production?'__Host-rl_session':'rl_session';
  const cookie=raw=>cookieName+'='+raw+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'+(production?'; Secure':'');
  const expired=cookieName+'=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'+(production?'; Secure':'');
@@ -49,6 +49,16 @@ function createServer(options={}){
   if(entry&&entry.until>now){if(entry.count>=max)error('Too many attempts. Try again later.',429);entry.count++}
   else{if(attempts.size>=10000){for(const [k,v] of attempts)if(v.until<=now)attempts.delete(k);if(attempts.size>=10000)error('Too many attempts. Try again later.',429)}attempts.set(key,{count:1,until:now+900000})}
  }
+ function trafficLimit(userId,method){
+  const now=Date.now(),key=userId+':'+(['GET','HEAD'].includes(method)?'read':'write');
+  const max=key.endsWith(':read')?180:40;
+  let bucket=traffic.get(key);
+  if(!bucket||bucket.until<=now){
+   if(traffic.size>=10000){for(const [k,v] of traffic)if(v.until<=now)traffic.delete(k);if(traffic.size>=10000)error('Service busy',503)}
+   bucket={count:0,until:now+60000};traffic.set(key,bucket);
+  }
+  if(++bucket.count>max)error('Too many requests. Try again later.',429);
+ }
  let passwordChecks=0,lastScan=0;
  function scanIfNeeded(){if(Date.now()-lastScan>60000){store.scan();lastScan=Date.now()}}
  const server=http.createServer(async(req,res)=>{
@@ -68,7 +78,7 @@ function createServer(options={}){
     res.writeHead(200,{'Content-Type':mime[file.split('.').pop()],'Cache-Control':'no-cache'});
     return fs.createReadStream(path.join(PUBLIC,file)).pipe(res);
    }
-   const raw=getCookie(req),session=store.session(raw);
+   const raw=getCookie(req),session=store.session(raw,{touch:false});
    if(!['GET','HEAD'].includes(method)){
     if(!origins.has(req.headers.origin))error('Origin rejected',403);
     if(p!=='/api/login'&&(!session||!equal(req.headers['x-csrf-token'],session.csrf)))error('Session expired or CSRF token invalid',403);
@@ -86,13 +96,23 @@ function createServer(options={}){
    }
    if(!session)return json(res,401,{error:'Sign in required'});
    const user=session.user;
+   if(p!=='/api/logout')trafficLimit(user.id,method);
+   // Background polling and session checks must not extend an idle session.
+   if((p==='/api/data'&&method==='GET')||(p==='/api/activity'&&method==='POST')||
+      (['POST','PUT','PATCH'].includes(method)&&p!=='/api/login'))store.touchSession(raw);
    if(p==='/api/session'&&method==='GET')return json(res,200,session);
+   if(p==='/api/activity'&&method==='POST')return json(res,200,{ok:true});
    if(p==='/api/logout'&&method==='POST'){store.logout(raw);return json(res,200,{ok:true},{'Set-Cookie':expired})}
    if(p==='/api/data'&&method==='GET')return json(res,200,store.project(store.read(),user));
    if(p==='/api/data'&&method==='PUT')return json(res,200,store.write(await body(req),user));
    if(p==='/api/notifications'&&method==='GET'){scanIfNeeded();return json(res,200,store.notifications(user.id))}
    if(p==='/api/notifications/read'&&method==='POST'){const b=await body(req);store.markRead(user.id,String(b.id||''));return json(res,200,{ok:true})}
-   if(p==='/api/password'&&method==='POST'){limit('password:'+user.id,10);const b=await body(req);store.changePassword(user.id,b.current,b.password);return json(res,200,{ok:true},{'Set-Cookie':expired})}
+   if(p==='/api/password'&&method==='POST'){
+    limit('password:'+user.id,10);const b=await body(req);
+    if(passwordChecks>=2)error('Password service busy. Try again shortly.',503);
+    passwordChecks++;try{await store.changePasswordAsync(user.id,b.current,b.password)}finally{passwordChecks--}
+    return json(res,200,{ok:true},{'Set-Cookie':expired});
+   }
    if(p==='/api/users'||p.startsWith('/api/users/')){
     if(user.role!=='admin')error('Administrator access required',403);
     if(p==='/api/users'&&method==='GET')return json(res,200,store.listUsers());

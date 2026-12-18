@@ -78,6 +78,8 @@ To restore a full backup, stop the application, preserve the current volume, and
 
 ## Security and operations
 
+See the [API security review](API-SECURITY.md) for the route inventory, test coverage and deployment limitations.
+
 New passwords use salted scrypt with increased work settings. Existing hashes remain compatible and can be upgraded by changing the password. Sessions use random tokens stored as hashes, HTTP-only SameSite cookies, CSRF checks, an eight-hour maximum lifetime and a 30-minute idle timeout. Production cookies use the Secure and __Host- protections and require HTTPS. Login attempts are limited by IP and account, with bounded concurrent password verification. Password changes are rate limited as well.
 
 The server validates record fields, sizes and relationships and uses SQLite transactions with revision checks to prevent lost updates. Tenant contact and identity values are redacted from new audit snapshots and from audit responses. Older database files and backups may still contain historical sensitive values. Protect them accordingly.

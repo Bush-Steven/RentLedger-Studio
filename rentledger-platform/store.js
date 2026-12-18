@@ -12,6 +12,12 @@ function passwordHash(password){
  const salt=crypto.randomBytes(16).toString('hex');
  return 'scrypt-v2:'+salt+':'+crypto.scryptSync(password,salt,64,scryptOptions).toString('hex');
 }
+async function passwordHashAsync(password){
+ if(typeof password!=='string'||password.length<12||password.length>256)fail('Password must contain 12–256 characters');
+ const salt=crypto.randomBytes(16).toString('hex');
+ const key=await new Promise((resolve,reject)=>crypto.scrypt(password,salt,64,scryptOptions,(err,value)=>err?reject(err):resolve(value)));
+ return 'scrypt-v2:'+salt+':'+key.toString('hex');
+}
 function hashParts(password,stored){
  if(typeof password!=='string'||password.length>256||typeof stored!=='string')return null;
  const parts=stored.split(':'),modern=parts[0]==='scrypt-v2';
@@ -90,11 +96,16 @@ function openStore(filename){
   if(!current||current.password!==u.password)return null;
   return finishLogin(current);
  }
- function session(raw){
+ function touchSession(raw,now=Date.now()){
+  if(!raw||!/^[a-f0-9]{64}$/.test(raw))return;
+  db.prepare('UPDATE sessions SET last_seen=? WHERE token_hash=? AND last_seen<? AND expires>? AND last_seen>?')
+   .run(now,hashToken(raw),now-60000,now,now-30*60000);
+ }
+ function session(raw,{touch=true}={}){
   if(!raw||!/^[a-f0-9]{64}$/.test(raw))return null;
   const now=Date.now(),hash=hashToken(raw);
   const row=db.prepare('SELECT u.*,s.csrf,s.last_seen FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires>? AND s.last_seen>? AND u.enabled=1').get(hash,now,now-30*60000);
-  if(row&&now-row.last_seen>60000)db.prepare('UPDATE sessions SET last_seen=? WHERE token_hash=?').run(now,hash);
+  if(row&&touch&&now-row.last_seen>60000)touchSession(raw,now);
   return row?{user:publicUser(row),csrf:row.csrf}:null;
  }
  function logout(raw){if(raw)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(hashToken(raw))}
@@ -188,6 +199,16 @@ function openStore(filename){
   const h=passwordHash(newPassword);
   transaction(()=>{db.prepare('UPDATE users SET password=? WHERE id=?').run(h,userId);db.prepare('DELETE FROM sessions WHERE user_id=?').run(userId);securityAudit(u,'Changed password',u)});
  }
- return {db,bootstrap,login,loginAsync,session,logout,read,project,write,scan,notifications,markRead,createUser,securityAudit,listUsers,updateUser,changePassword,close:()=>db.close()};
+ async function changePasswordAsync(userId,oldPassword,newPassword){
+  const u=db.prepare('SELECT * FROM users WHERE id=? AND enabled=1').get(userId);
+  if(!u||!await verifyPasswordAsync(oldPassword,u.password))fail('Current password is incorrect',403);
+  const h=await passwordHashAsync(newPassword);
+  transaction(()=>{
+   const result=db.prepare('UPDATE users SET password=? WHERE id=? AND password=? AND enabled=1').run(h,userId,u.password);
+   if(!result.changes)fail('Account changed. Sign in again.',409);
+   db.prepare('DELETE FROM sessions WHERE user_id=?').run(userId);securityAudit(u,'Changed password',u);
+  });
+ }
+ return {db,bootstrap,login,loginAsync,session,touchSession,logout,read,project,write,scan,notifications,markRead,createUser,securityAudit,listUsers,updateUser,changePassword,changePasswordAsync,close:()=>db.close()};
 }
 module.exports={openStore,roles,passwordHash,verifyPassword};
