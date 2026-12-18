@@ -10,6 +10,7 @@ const staticFiles=new Map([
  ['/style.css','style.css'],['/studio.css','studio.css'],['/hero.jpg','hero.jpg'],
  ['/login','login.html'],['/login.html','login.html'],['/login.css','login.css'],['/login.js','login.js']
  ,['/agreements.js','agreements.js'],['/agreement.css','agreement.css']
+ ,['/shared-agreement','shared-agreement.html'],['/shared-agreement.js','shared-agreement.js']
 ]);
 const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',jpg:'image/jpeg'};
 function createServer(options={}){
@@ -33,10 +34,10 @@ function createServer(options={}){
   res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...extra});res.end(JSON.stringify(obj));
  }
  function error(message,status=400){throw Object.assign(Error(message),{status})}
- async function body(req){
+ async function body(req,maxBytes=5000000){
   if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(String(req.headers['content-type']||'')))error('JSON content type required',415);
   let size=0;const chunks=[];
-  for await(const chunk of req){size+=chunk.length;if(size>5000000)error('Request too large',413);chunks.push(chunk)}
+  for await(const chunk of req){size+=chunk.length;if(size>maxBytes)error('Request too large',413);chunks.push(chunk)}
   let value;try{value=JSON.parse(Buffer.concat(chunks).toString('utf8')||'{}')}catch{error('Invalid JSON')}
   if(!value||typeof value!=='object'||Array.isArray(value))error('JSON object required');
   return value;
@@ -79,6 +80,12 @@ function createServer(options={}){
     res.writeHead(200,{'Content-Type':mime[file.split('.').pop()],'Cache-Control':'no-cache'});
     return fs.createReadStream(path.join(PUBLIC,file)).pipe(res);
    }
+   if(p==='/api/shared-agreement/open'&&method==='POST'){
+    if(!origins.has(req.headers.origin))error('Origin rejected',403);
+    limit('share-open-ip:'+clientIp(req),120);
+    const b=await body(req,1024);
+    return json(res,200,store.openAgreementShare(b.token));
+   }
    const raw=getCookie(req),session=store.session(raw,{touch:false});
    if(!['GET','HEAD'].includes(method)){
     if(!origins.has(req.headers.origin))error('Origin rejected',403);
@@ -102,6 +109,7 @@ function createServer(options={}){
    if((p==='/api/data'&&method==='GET')||(p==='/api/activity'&&method==='POST')||
       (['POST','PUT','PATCH'].includes(method)&&p!=='/api/login'))store.touchSession(raw);
    if(p==='/api/session'&&method==='GET')return json(res,200,session);
+   if(p==='/api/capabilities'&&method==='GET')return json(res,200,{agreementLinks:production});
    if(p==='/api/activity'&&method==='POST')return json(res,200,{ok:true});
    if(p==='/api/logout'&&method==='POST'){store.logout(raw);return json(res,200,{ok:true},{'Set-Cookie':expired})}
    if(p==='/api/data'&&method==='GET')return json(res,200,store.project(store.read(),user));
@@ -125,6 +133,16 @@ function createServer(options={}){
      const b=await body(req);
      if(typeof b.leaseId!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(b.leaseId))error('Invalid lease ID');
      return json(res,201,store.saveAgreement(b.leaseId,b.terms,user));
+    }
+    const share=p.match(/^\/api\/agreements\/([a-f0-9-]{36})\/shares(?:\/([a-f0-9-]{36})\/revoke)?$/);
+    if(share){
+     if(!production)error('External links require a production HTTPS deployment',409);
+     if(!share[2]&&method==='GET')return json(res,200,store.listAgreementShares(share[1]));
+     if(!share[2]&&method==='POST'){
+      await body(req,1024);const link=store.createAgreementShare(share[1],user);
+      return json(res,201,{id:link.id,expiresAt:link.expiresAt,url:env.PUBLIC_ORIGIN+'/shared-agreement#'+link.token});
+     }
+     if(share[2]&&method==='POST'){await body(req,1024);store.revokeAgreementShare(share[1],share[2],user);return json(res,200,{ok:true})}
     }
     const match=p.match(/^\/api\/agreements\/([a-f0-9-]{36})(\/signed)?$/);
     if(match&&!match[2]&&method==='GET')return json(res,200,store.getAgreement(match[1]));

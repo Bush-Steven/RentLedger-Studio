@@ -47,6 +47,7 @@ function render(){
  const rail=['overview','units','tenants','leases','maintenance'];
  $('#rail').innerHTML=rail.map(k=>'<button class="rail-link '+(page===k?'active':'')+'" data-page="'+k+'" title="'+pages[k]+'" aria-label="'+pages[k]+'">'+icon(k)+'</button>').join('')+
  '<button class="rail-photo" data-page="settings" title="Property settings" aria-label="Property settings"></button>'+
+ '<button class="rail-link" data-agreements title="Contracts and agreements" aria-label="Contracts and agreements">'+icon('leases')+'</button><span class="rail-caption">Contracts</span>'+
  '<button class="rail-link rail-end '+(page==='ledger'?'active':'')+'" data-page="ledger" title="Rent ledger" aria-label="Rent ledger">'+icon('ledger')+'</button><span class="rail-caption">Rent ledger</span>';
  if(page==='overview') dashboard();else if(page==='analytics') legacyDashboard();else if(page==='settings') settings();else if(page==='ledger') ledger();else if(page==='activity') activity();else records();
  if(['ledger','payments','expenses'].includes(page)){
@@ -75,7 +76,7 @@ function dashboard(){
  const stat=(i,label,value)=>'<div class="hero-stat"><span>'+icon(i)+'</span><strong>'+esc(value)+'</strong><small>'+label+'</small></div>';
  $('#content').innerHTML='<section class="hero-copy"><p class="hero-kicker">PROPERTY MANAGEMENT <i></i> RENTAL WORKSPACE</p>'+
  '<h1>Property<br>at a <em>Glance</em></h1><p class="hero-description">A clear view of your rentals, tenants and finances. Manage your property from one workspace.</p>'+
- '<div class="hero-actions"><button class="dark-pill" data-page="units">Explore units <span>→</span></button><button class="watch-link" data-page="analytics"><i>'+icon('chart')+'</i> View analytics</button></div></section>'+
+ '<div class="hero-actions"><button class="dark-pill" data-page="units">Explore units <span>→</span></button><button class="watch-link" data-page="analytics"><i>'+icon('chart')+'</i> View analytics</button><button class="watch-link" data-agreements><i>'+icon('leases')+'</i> Contracts &amp; agreements</button></div></section>'+
  '<div class="hero-meta">RENTAL<br>PORTFOLIO<br>OVERVIEW</div>'+
  '<section class="hero-bottom">'+
  '<div class="featured-card"><div class="feature-photo"><span>'+icon(f.icon)+'</span></div><div class="feature-body"><div class="feature-top"><small>'+f.tag+'</small><small>'+String(featuredIndex+1).padStart(2,'0')+' / 06</small></div>'+
@@ -158,7 +159,8 @@ function cells(k,x){
 function records(){
  const singular={units:'unit',tenants:'tenant',leases:'lease',payments:'payment',expenses:'expense',maintenance:'request'}[page];
  const descriptions={units:'Manage apartments and their rental status.',tenants:'Keep contact details for your tenants.',leases:'Track agreements, deposits and lease dates.',payments:'Track rent receipts and payment references.',expenses:'Record property operating costs.',maintenance:'Track repairs and their progress.'};
- $('#content').innerHTML=head('Property records',pages[page],descriptions[page],(page==='leases'&&['admin','manager'].includes(platformUser?.role)?'<button class="secondary" data-agreements>Agreements</button> ':'')+'<button class="primary" data-add="'+page+'">+ Add '+singular+'</button>')+
+ $('#content').innerHTML=head('Property records',pages[page],descriptions[page],'<button class="primary" data-add="'+page+'">+ Add '+singular+'</button>')+
+ (page==='leases'?'<section class="contract-callout"><div><strong>Contracts &amp; agreements</strong><p>Prepare, print and share tenancy contracts with tenants.</p></div><button class="primary" data-agreements>Open contracts</button></section>':'')+
  '<section class="card table-card"><div class="toolbar"><input id="search" placeholder="Search records…" aria-label="Search records" value="'+esc(query)+'">'+
  (['units','leases','maintenance'].includes(page)?'<select id="filter" aria-label="Filter status"><option value="">All statuses</option>'+({units:['Occupied','Vacant','Maintenance'],leases:['Active','Pending','Ended'],maintenance:['Open','In progress','Resolved']}[page]).map(s=>'<option '+(s===filter?'selected':'')+'>'+s+'</option>').join('')+'</select>':'')+
  '</div><div id="recordTable"></div></section>';
@@ -169,7 +171,7 @@ function records(){
 function drawRows(){
  let rows=data[page].filter(x=>(!filter||(page==='units'?status(x):x.status)===filter)&&cells(page,x).join(' ').replace(/<[^>]*>/g,'').toLowerCase().includes(query.toLowerCase()));
  if(['payments','expenses','maintenance'].includes(page))rows=rows.slice().sort((a,b)=>b.date.localeCompare(a.date));
- $('#recordTable').innerHTML=table([...columns[page],''],rows.map(x=>[...cells(page,x),(page==='leases'?'<button class="link-button" data-statement="'+esc(x.id)+'">Statement</button> '+(['admin','manager'].includes(platformUser?.role)?'<button class="link-button" data-agreement="'+esc(x.id)+'">Agreement</button> ':''):'')+(canEdit(page)?'<button class="link-button" data-edit="'+esc(x.id)+'">Edit</button> <button class="link-button" data-delete="'+esc(x.id)+'">Delete</button>':'')]));
+ $('#recordTable').innerHTML=table([...columns[page],''],rows.map(x=>[...cells(page,x),(page==='leases'?'<button class="link-button" data-statement="'+esc(x.id)+'">Statement</button> '+(['admin','manager'].includes(platformUser?.role)?'<button class="link-button" data-agreement="'+esc(x.id)+'">Contract</button> ':''):'')+(canEdit(page)?'<button class="link-button" data-edit="'+esc(x.id)+'">Edit</button> <button class="link-button" data-delete="'+esc(x.id)+'">Delete</button>':'')]));
 }
 const field=(key,label,type='text',extra={})=>({key,label,type,...extra});
 const choices=(key,label,options)=>field(key,label,'select',{options});

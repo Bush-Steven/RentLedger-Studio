@@ -21,6 +21,10 @@ This review covers the application routes in `server.js` and their storage opera
 | `POST /api/agreements` | Admin or manager | Role, origin and CSRF checks, validated terms, immutable snapshot |
 | `GET /api/agreements/:id` | Admin or manager | Role check and validated ID |
 | `POST /api/agreements/:id/signed` | Admin or manager | Role, origin and CSRF checks, explicit paper-copy confirmation, signing date validation |
+| `GET /api/capabilities` | Signed in | Reports whether production sharing links are enabled |
+| `GET/POST /api/agreements/:id/shares` | Admin or manager | Role and CSRF checks on creation, hashed random token, 72-hour expiry |
+| `POST /api/agreements/:id/shares/:shareId/revoke` | Admin or manager | Role, origin and CSRF checks, revokes the link |
+| `POST /api/shared-agreement/open` | Link holder | Origin, small request limit, IP throttling, token expiry and revocation checks |
 | `GET /api/users` | Admin | Server-side role check |
 | `POST /api/users` | Admin | Role, origin and CSRF checks, password validation |
 | `PATCH /api/users/:id` | Admin | Role, origin and CSRF checks, session revocation |

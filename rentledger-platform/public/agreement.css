@@ -22,3 +22,20 @@
  .agreement-document{border:0;border-radius:0;margin:0;padding:0;font-size:11pt}
  .agreement-document h2{break-after:avoid}
 }
+.contract-callout{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#e9dfd0;border:1px solid #d6c7b3;border-radius:15px;padding:16px 20px;margin:0 0 18px}
+.contract-callout strong{font-size:18px}.contract-callout p{color:#655e52;margin:3px 0 0}
+.agreement-share{border:1px solid #d8ccba;border-radius:12px;padding:14px;margin:14px 0;background:#fffaf2}
+.agreement-share .actions{margin-top:10px}.agreement-share a{display:inline-flex;text-decoration:none}
+.agreement-share input{max-width:100%}.agreement-share .share-link{overflow-wrap:anywhere;font-size:12px}
+.share-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shared-page{background:#f4f1ea;display:block;min-height:100vh}
+.shared-page::before{display:none}
+.shared-container{width:min(820px,94%);margin:24px auto}
+.shared-tools{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.shared-page .agreement-document[hidden]{display:none}
+@media print{
+ body.shared-page{background:white!important}
+ .shared-page .shared-tools,.shared-page #sharedStatus{display:none!important}
+ .shared-page .shared-container{width:100%;margin:0}
+ .shared-page .agreement-document{border:0;margin:0;padding:0}
+}

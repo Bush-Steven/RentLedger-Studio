@@ -50,6 +50,7 @@ function openStore(filename){
  CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY, dedupe TEXT NOT NULL UNIQUE, time TEXT NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS notification_reads (user_id TEXT NOT NULL REFERENCES users(id), notification_id TEXT NOT NULL REFERENCES notifications(id), PRIMARY KEY(user_id,notification_id));
  CREATE TABLE IF NOT EXISTS agreements (id TEXT PRIMARY KEY, lease_id TEXT NOT NULL, body TEXT NOT NULL, signed_date TEXT, signed_by TEXT, signed_at TEXT);
+ CREATE TABLE IF NOT EXISTS agreement_shares (id TEXT PRIMARY KEY, agreement_id TEXT NOT NULL REFERENCES agreements(id), token_hash TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, revoked_at INTEGER);
  CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
  CREATE INDEX IF NOT EXISTS notification_time ON notifications(time);`);
  if(!db.prepare('PRAGMA table_info(sessions)').all().some(c=>c.name==='last_seen')){
@@ -215,6 +216,37 @@ function openStore(filename){
    agreementAudit(actor,'Signed copy recorded',id);return getAgreement(id);
   });
  }
+ function createAgreementShare(id,actor){
+  if(!['admin','manager'].includes(actor.role))fail('Agreement access required',403);
+  return transaction(()=>{
+   getAgreement(id);
+   const now=Date.now();
+   if(db.prepare('SELECT count(*) n FROM agreement_shares WHERE agreement_id=? AND revoked_at IS NULL AND expires_at>?').get(id,now).n>=10)
+    fail('Revoke an existing link before creating another',409);
+   const shareId=crypto.randomUUID(),raw=token(),expires=now+72*3600000;
+   db.prepare('INSERT INTO agreement_shares VALUES(?,?,?,?,?,NULL)').run(shareId,id,hashToken(raw),now,expires);
+   agreementAudit(actor,'Created sharing link',id);
+   return {id:shareId,token:raw,expiresAt:new Date(expires).toISOString()};
+  });
+ }
+ function listAgreementShares(id){
+  getAgreement(id);
+  return db.prepare('SELECT id,created_at,expires_at,revoked_at FROM agreement_shares WHERE agreement_id=? ORDER BY created_at DESC LIMIT 50').all(id)
+   .map(x=>({id:x.id,createdAt:new Date(x.created_at).toISOString(),expiresAt:new Date(x.expires_at).toISOString(),revoked:!!x.revoked_at}));
+ }
+ function revokeAgreementShare(id,shareId,actor){
+  if(!['admin','manager'].includes(actor.role))fail('Agreement access required',403);
+  const result=db.prepare('UPDATE agreement_shares SET revoked_at=? WHERE id=? AND agreement_id=? AND revoked_at IS NULL').run(Date.now(),shareId,id);
+  if(!result.changes)fail('Active sharing link not found',404);
+  agreementAudit(actor,'Revoked sharing link',id);
+ }
+ function openAgreementShare(raw){
+  if(typeof raw!=='string'||!/^[a-f0-9]{64}$/.test(raw))fail('Link unavailable or expired',404);
+  const row=db.prepare('SELECT agreement_id FROM agreement_shares WHERE token_hash=? AND revoked_at IS NULL AND expires_at>?').get(hashToken(raw),Date.now());
+  if(!row)fail('Link unavailable or expired',404);
+  const a=getAgreement(row.agreement_id);
+  return {id:a.id,createdAt:a.createdAt,sections:a.sections,signatories:a.signatories,jurisdiction:a.jurisdiction};
+ }
  function listUsers(){return db.prepare('SELECT id,email,name,role,enabled FROM users ORDER BY name').all().map(publicUser)}
  function updateUser(id,patch,actor){
   const u=db.prepare('SELECT * FROM users WHERE id=?').get(id);if(!u)fail('User not found',404);
@@ -245,6 +277,6 @@ function openStore(filename){
    db.prepare('DELETE FROM sessions WHERE user_id=?').run(userId);securityAudit(u,'Changed password',u);
   });
  }
- return {db,bootstrap,login,loginAsync,session,touchSession,logout,read,project,write,scan,notifications,markRead,saveAgreement,getAgreement,listAgreements,recordSignedAgreement,createUser,securityAudit,listUsers,updateUser,changePassword,changePasswordAsync,close:()=>db.close()};
+ return {db,bootstrap,login,loginAsync,session,touchSession,logout,read,project,write,scan,notifications,markRead,saveAgreement,getAgreement,listAgreements,recordSignedAgreement,createAgreementShare,listAgreementShares,revokeAgreementShare,openAgreementShare,createUser,securityAudit,listUsers,updateUser,changePassword,changePasswordAsync,close:()=>db.close()};
 }
 module.exports={openStore,roles,passwordHash,verifyPassword};

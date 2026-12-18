@@ -60,6 +60,10 @@ Owners and managers can open **Leases → Agreements**, or select **Agreement** 
 
 Preview the saved snapshot and select **Print / save PDF**. Each signatory has a signature and witness block. Arrange for the witness to be present when that person signs. After all parties have signed, record the signing date in RentLedger. Keep the actual signed paper or scanned copy securely outside this application. Recording a date does not verify or upload a signature.
 
+Use **Share by email or phone** on the contract preview to prepare an email, WhatsApp or SMS draft. On a production HTTPS deployment, the owner or manager can create a 72-hour read-only link. Anyone holding the link can read the contract. Active links can be revoked from the sharing screen. The sender opens the chosen messaging app and sends the draft there.
+
+The local and GitHub Pages previews cannot host private links. Download the contract file and attach it to the message, or print it to PDF first. Device file sharing is available where supported. Messages are prepared in the user's own application. RentLedger does not send email or SMS automatically.
+
 The template is for Kenyan residential tenancies and requires review by a Kenyan advocate before use. Confirm applicable notice, deposit, stamping, registration and execution requirements for the particular tenancy. The template does not determine whether the Rent Restriction Act applies. Later changes to a lease do not alter an existing agreement snapshot. Prepare a new draft for revised terms.
 
 Agreement snapshots are included in full SQLite backups. Workspace JSON exports do not include them. Only admins and managers can access agreements.

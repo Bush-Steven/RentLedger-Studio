@@ -23,6 +23,10 @@ test('browser startup, navigation and role-aware tenant form',async()=>{
  for(const f of ['platform.js','app.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context);
  await new Promise(resolve=>setImmediate(resolve));
  assert(element('#content').innerHTML.includes('Property<br>at a'));
+ assert(element('#content').innerHTML.includes('Contracts &amp; agreements'));
+ vm.runInContext("navigate('leases')",context);
+ assert(element('#content').innerHTML.includes('Contracts &amp; agreements'));
+ assert(element('#content').innerHTML.includes('data-agreements'));
  vm.runInContext("navigate('tenants');openEditor('tenants')",context);
  assert(element('#fields').innerHTML.includes('emergencyPhone'));
  vm.runInContext("platformUser.role='viewer';openEditor('tenants')",context);

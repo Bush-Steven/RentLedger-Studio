@@ -28,6 +28,7 @@
    if(input==='/api/session'&&method==='GET')return respond(200,{user:publicUser(u),csrf:'demo-only'});
    if(input==='/api/logout'&&method==='POST'){sessionStorage.removeItem(sessionKey);return respond(200,{ok:true})}
    if(input==='/api/activity'&&method==='POST')return respond(200,{ok:true});
+   if(input==='/api/capabilities'&&method==='GET')return respond(200,{agreementLinks:false});
    const d=load();
    if(input.startsWith('/api/agreements')){
     const url=new URL(input,'https://demo.invalid'),path=url.pathname;
