@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RentLedger · Property workspace</title><link rel="icon" type="image/png" href="/rentledger-logo.png"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/agreement.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RentLedger · Property workspace</title><link rel="icon" type="image/png" href="/rentledger-logo.png"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/agreement.css"><link rel="stylesheet" href="/insights.css"></head>
 <body data-view="overview">
 <div class="studio-frame">
  <header class="studio-header">
@@ -18,4 +18,4 @@
 <dialog id="accountDialog"><div class="dialog-head"><h2>Account</h2><button class="icon-button" data-close="accountDialog" aria-label="Close">×</button></div><div id="accountBody"></div></dialog>
 <dialog id="usersDialog"><div class="dialog-head"><h2>Team accounts</h2><button class="icon-button" data-close="usersDialog" aria-label="Close">×</button></div><form id="createUserForm"><h3>Add account</h3><label class="field">Name<input name="name" required maxlength="120"></label><label class="field">Email<input name="email" type="email" required></label><label class="field">Role<select name="role"><option>manager</option><option>accountant</option><option>viewer</option><option>admin</option></select></label><label class="field">Temporary password<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><button class="primary">Create account</button></form><div id="usersList"></div><p class="error" id="userError" role="alert"></p></dialog>
 <dialog id="agreementDialog"><div id="agreementBody"></div></dialog>
-<script src="/platform.js"></script><script src="/billing.js"></script><script src="/app.js"></script><script src="/agreement-terms.js"></script><script src="/agreements.js"></script></body></html>
+<script src="/platform.js"></script><script src="/billing.js"></script><script src="/insights.js"></script><script src="/insights-ui.js"></script><script src="/app.js"></script><script src="/agreement-terms.js"></script><script src="/agreements.js"></script></body></html>

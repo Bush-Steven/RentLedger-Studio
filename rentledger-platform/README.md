@@ -28,6 +28,15 @@ Install Node.js 24 or newer. Set `PUBLIC_ORIGIN` to the exact HTTPS origin with 
 
 New leases use daily proration for partial calendar months. Existing leases retain their previous full-month billing policy. Active and ended lease financial terms are locked to preserve historical calculations. Create a new lease for a renewal. Record the actual end date when ending a lease early. Payments are manually recorded and allocated to a billing month. There is no automatic bank or M-Pesa reconciliation.
 
+## Business intelligence
+
+Open Analytics to inspect six or twelve months of rental performance, filter by unit or reporting month, and export the displayed trend as CSV. Select a chart month or unit to drill into its results. Reports are calculated from the records currently in the workspace using a background browser worker, with a local fallback when workers are unavailable.
+
+- Rent received uses receipt dates and excludes deposits. Scheduled rent follows the lease's billing policy. Collection rate compares rent allocated to the selected month with scheduled rent, capped per lease.
+- Outstanding is cumulative through the reporting month. Occupancy uses lease dates at month end, or today for the current month. The report excludes pending leases from scheduled charges.
+- Net operating cash is rent received less recorded expenses. Expenses have no unit allocation, so unit reports omit expenses and net cash. Reports reflect the current records and do not reconstruct past edits.
+- Analytics run locally without sending data to an external BI service. CSV exports contain aggregate financial data and should be stored securely.
+
 ## Agreements
 
 Owners and managers can open Leases → Contracts & agreements. Written Kenyan residential clauses are included. Enter the parties and property details, review the terms, and print or save as PDF for handwritten signatures. The owner or manager can prepare an email, WhatsApp or SMS draft with a revocable 72-hour link. Anyone holding the link can read the contract until it expires or is revoked. Messages are sent through the user's own messaging application. Keep signed copies securely outside RentLedger and record the signing date in the app.

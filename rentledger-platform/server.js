@@ -7,6 +7,7 @@ const {openStore}=require('./store');
 const PUBLIC=path.join(__dirname,'public');
 const staticFiles=new Map([
  ['/','index.html'],['/index.html','index.html'],['/app.js','app.js'],['/platform.js','platform.js'],['/billing.js','billing.js'],
+ ['/insights.js','insights.js'],['/insights-ui.js','insights-ui.js'],['/insights-worker.js','insights-worker.js'],['/insights.css','insights.css'],
  ['/style.css','style.css'],['/studio.css','studio.css'],['/hero.jpg','hero.jpg'],
  ['/rentledger-logo.png','rentledger-logo.png'],
  ['/login','login.html'],['/login.html','login.html'],['/login.css','login.css'],['/login.js','login.js']

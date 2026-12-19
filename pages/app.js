@@ -48,7 +48,7 @@ function render(){
  '<button class="rail-photo" data-page="settings" title="Property settings" aria-label="Property settings"></button>'+
  '<button class="rail-link" data-agreements title="Contracts and agreements" aria-label="Contracts and agreements">'+icon('leases')+'</button><span class="rail-caption">Contracts</span>'+
  '<button class="rail-link rail-end '+(page==='ledger'?'active':'')+'" data-page="ledger" title="Rent ledger" aria-label="Rent ledger">'+icon('ledger')+'</button><span class="rail-caption">Rent ledger</span>';
- if(page==='overview') dashboard();else if(page==='analytics') legacyDashboard();else if(page==='settings') settings();else if(page==='ledger') ledger();else if(page==='activity') activity();else records();
+ if(page==='overview') dashboard();else if(page==='analytics') renderInsights();else if(page==='settings') settings();else if(page==='ledger') ledger();else if(page==='activity') activity();else records();
  if(['ledger','payments','expenses'].includes(page)){
   $('#content').insertAdjacentHTML('afterbegin','<div class="section-tabs">'+['ledger','payments','expenses'].map(k=>'<button data-page="'+k+'" class="'+(page===k?'active':'')+'">'+pages[k]+'</button>').join('')+'</div>');
  }
@@ -84,24 +84,6 @@ function dashboard(){
  '<div class="stat-card">'+stat('units','Occupied',occupied+' / '+data.units.length)+stat('money','Rent collected',money(collected))+stat('clock','Outstanding',money(due))+'</div>'+
  '<button class="manage-card" data-add="payments"><span class="manage-icon">'+icon('payments')+'</span><i>↗</i><strong>Record a<br>Payment</strong><small>Add a rent receipt or deposit.</small></button></section>';
 }
-function legacyDashboard(){
- const now=new Date(), month=localDate(now).slice(0,7), active=data.leases.filter(l=>l.status==='Active');
- const current=data.payments.filter(p=>p.date.startsWith(month)&&(!p.kind||p.kind==='Rent'));
- const expected=sum(active,'rent'), collected=sum(current,'amount');
- const due=data.leases.filter(l=>l.status!=='Pending').reduce((n,l)=>n+balance(l,month).outstanding,0);
- const occupied=data.units.filter(u=>status(u)==='Occupied').length, vacant=data.units.filter(u=>status(u)==='Vacant').length, repair=data.units.length-occupied-vacant;
- const percent=data.units.length?Math.round(occupied/data.units.length*100):0;
- const months=Array.from({length:6},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-5+i,1);const key=localDate(d).slice(0,7);return {label:d.toLocaleDateString('en',{month:'short'}),income:sum(data.payments.filter(p=>p.date.startsWith(key)&&(!p.kind||p.kind==='Rent')),'amount'),expense:sum(data.expenses.filter(p=>p.date.startsWith(key)),'amount')}});
- const max=Math.max(1,...months.flatMap(m=>[m.income,m.expense]));
- const bars=months.map(m=>'<div class="bar-group"><div class="bar-pair"><div class="bar" style="height:'+m.income/max*100+'%" title="Income '+esc(money(m.income))+'"></div><div class="bar exp" style="height:'+m.expense/max*100+'%" title="Expenses '+esc(money(m.expense))+'"></div></div><div class="bar-label">'+m.label+'</div></div>').join('');
- const p1=data.units.length?occupied/data.units.length*100:0,p2=data.units.length?(occupied+vacant)/data.units.length*100:0;
- const rows=data.units.slice(0,6).map(u=>{const l=active.find(l=>l.unitId===u.id);return [esc(u.name),esc(u.type),l?esc(tenant(l.tenantId)):'—',esc(money(l?l.rent:u.rent)),badge(status(u))]});
- $('#content').innerHTML=head('Property overview',esc(data.settings.name),'Your rental portfolio at a glance.','<button class="primary" data-add="payments">+ Record payment</button>')+
- '<section class="metrics">'+metric('Occupancy',percent+'%',occupied+' of '+data.units.length+' units occupied','units')+metric('Rent collected',money(collected),'Received this month','money')+metric('Rent outstanding',money(due),'Cumulative through this month','clock')+metric('Monthly rent roll',money(expected),'Across '+active.length+' active leases','chart')+'</section>'+
- '<section class="charts"><div class="card"><div class="card-head"><div><h2>Operating cash flow</h2><p>Rent receipts and expenses · last 6 months</p></div></div><div class="bar-chart">'+bars+'</div><div class="legend"><span><i class="dot"></i>Rent</span><span><i class="dot exp"></i>Expenses</span></div></div>'+
- '<div class="card"><div class="card-head"><div><h2>Unit occupancy</h2><p>Current portfolio status</p></div></div><div class="donut-wrap"><div class="donut" style="background:conic-gradient(#087c71 0% '+p1+'%,#a5b9c0 '+p1+'% '+p2+'%,#e6ad56 '+p2+'% 100%)"><div class="donut-center"><strong>'+percent+'%</strong><small>Occupied</small></div></div><div class="donut-legend"><div><span><i class="dot"></i>Occupied</span><b>'+occupied+'</b></div><div><span><i class="dot exp"></i>Vacant</span><b>'+vacant+'</b></div><div><span><i class="dot" style="background:#e6ad56"></i>Maintenance</span><b>'+repair+'</b></div></div></div></div></section>'+
- '<section class="card table-card"><div class="card-head"><div><h2>Unit snapshot</h2><p>Rental status and current occupants</p></div><button class="link-button" data-page="units">View all →</button></div>'+table(['Unit','Type','Tenant','Monthly rent','Status'],rows)+'</section>';
-}
 function table(headers,rows){return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(rows.length?'':'<div class="empty">No records to display.</div>')}
 function statement(id){
  const l=lease(id);if(!l)return;
@@ -135,7 +117,7 @@ function ledger(){
  const month=ledgerMonth||today().slice(0,7);
  const entries=data.leases.filter(l=>l.status!=='Pending').map(l=>({l,b:balance(l,month)})).filter(x=>x.b.charge||x.b.outstanding||x.b.credit||x.b.paid);
  const total=k=>entries.reduce((n,x)=>n+x.b[k],0);
- const rows=entries.map(({l,b})=>[esc(unit(l.unitId)),esc(tenant(l.tenantId)),esc(money(b.charge)),esc(money(b.paid)),esc(money(b.outstanding)),esc(money(b.credit)),'<button class="link-button" data-statement="'+esc(l.id)+'">Statement</button> <button class="link-button" data-pay="'+esc(l.id)+'">Record payment</button>']);
+ const rows=entries.map(({l,b})=>[esc(unit(l.unitId)),esc(tenant(l.tenantId)),esc(money(b.charge)),esc(money(b.paid)),esc(money(b.outstanding)),esc(money(b.credit)),'<button class="link-button" data-statement="'+esc(l.id)+'">Statement</button>'+(canEdit('payments')?' <button class="link-button" data-pay="'+esc(l.id)+'">Record payment</button>':'')]);
  $('#content').innerHTML=head('Property records','Rent ledger','Monthly charges and payments by lease.')+
  '<div class="metrics">'+metric('Monthly charges',money(total('charge')),month,'leases')+metric('Allocated payments',money(total('paid')),month,'money')+metric('Outstanding',money(total('outstanding')),'Cumulative through selected month','clock')+metric('Overpayments',money(total('credit')),'Unapplied to other months','chart')+'</div>'+
  '<section class="card table-card"><div class="toolbar"><label>Billing month <input id="ledgerMonth" type="month" value="'+month+'"></label></div>'+table(['Unit','Tenant','Charge','Paid for month','Cumulative due','Overpaid',''],rows)+'</section>'+
