@@ -5,7 +5,7 @@ const pub=path.join(root,'rentledger-platform','public'),assets=path.join(output
 fs.mkdirSync(assets,{recursive:true});
 const read=p=>fs.readFileSync(p,'utf8');
 const write=(name,text)=>fs.writeFileSync(path.join(assets,name),text);
-for(const name of ['style.css','studio.css','agreement.css','billing.js','insights.js','insights-ui.js','insights-worker.js','insights.css','agreement-terms.js','agreements.js'])
+for(const name of ['style.css','studio.css','agreement.css','logo-motion.css','billing.js','insights.js','insights-ui.js','insights-worker.js','insights.css','agreement-terms.js','agreements.js'])
  write(name,read(path.join(pub,name)).replaceAll('/hero.jpg','./hero.jpg'));
 write('domain.js',read(path.join(root,'rentledger-platform','domain.js')));
 write('agreement.js',read(path.join(root,'rentledger-platform','agreement.js')));

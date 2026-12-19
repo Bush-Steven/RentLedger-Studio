@@ -1,0 +1,19 @@
+/* Keep the original BUCHI artwork intact while giving it a gentle green glow. */
+.brand-logo, .wordmark img, .shared-logo {
+  transform-origin: center;
+  animation: buchi-arrive 650ms ease-out both, buchi-glow 4s 650ms ease-in-out infinite;
+}
+@keyframes buchi-arrive {
+  from { opacity: 0; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes buchi-glow {
+  0%, 100% { filter: drop-shadow(0 0 2px #20b82b35); }
+  50% { filter: drop-shadow(0 0 7px #20b82b80); }
+}
+.studio-brand:hover .brand-logo, .studio-brand:focus-visible .brand-logo {
+  animation-duration: 650ms, 2s;
+}
+@media (prefers-reduced-motion: reduce), print {
+  .brand-logo, .wordmark img, .shared-logo { animation: none; filter: none; transform: none; }
+}
