@@ -12,6 +12,7 @@ body:not([data-view="overview"]) .studio-header{background:#e8dfd0;border-bottom
 .studio-brand{display:flex;align-items:center;gap:10px;background:none;border:0;color:#272820;padding:0;font-size:11px;font-weight:750;letter-spacing:2.7px}
 #brandmark{display:grid;place-items:center;width:34px;height:34px;color:#292c24}
 #brandmark svg{width:34px;height:34px;stroke-width:2.4}
+.studio-brand .brand-logo{display:block;width:clamp(120px,15vw,190px);height:auto}
 .top-nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:6px;background:#f7f1e5bf;border:1px solid #fff6;border-radius:100px;backdrop-filter:blur(18px)}
 .top-link{border:0;background:transparent;color:#39372e;font-size:13px;font-weight:550;padding:9px 15px;border-radius:50px;white-space:nowrap}
 .top-link:hover,.rail-link:hover{background:#dbd0be}

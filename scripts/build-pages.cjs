@@ -5,7 +5,7 @@ const pub=path.join(root,'rentledger-platform','public'),assets=path.join(output
 fs.mkdirSync(assets,{recursive:true});
 const read=p=>fs.readFileSync(p,'utf8');
 const write=(name,text)=>fs.writeFileSync(path.join(assets,name),text);
-for(const name of ['style.css','studio.css','agreement.css','billing.js','agreement-terms.js','agreements.js'])
+for(const name of ['style.css','studio.css','agreement.css','billing.js','agreement-terms.js','agreements.js','rentledger-logo.svg','rentledger-icon.svg'])
  write(name,read(path.join(pub,name)).replaceAll('/hero.jpg','./hero.jpg'));
 write('domain.js',read(path.join(root,'rentledger-platform','domain.js')));
 write('agreement.js',read(path.join(root,'rentledger-platform','agreement.js')));
@@ -29,6 +29,7 @@ html=html.replaceAll('href="/','href="./pages/')
  .replace('</head>','<link rel="stylesheet" href="./pages/local.css"></head>')
  .replace(/<script src="\/platform.js">[\s\S]*?<\/script><\/body>/,
   ['billing.js','domain.js','agreement-terms.js','agreement.js','pages-local-api.js','pages-platform.js','app.js','agreements.js','pages-share.js'].map(n=>'<script src="./pages/'+n+'"></script>').join('')+'</body>');
+html=html.replaceAll('src="/','src="./pages/');
 html=html.replace(/(src|href)="\.\/pages\/([^"]+)"/g,(_,attr,name)=>{
  const hash=crypto.createHash('sha256').update(fs.readFileSync(path.join(assets,name))).digest('hex').slice(0,12);
  return attr+'="./pages/'+name+'?v='+hash+'"';

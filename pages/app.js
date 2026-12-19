@@ -40,7 +40,7 @@ function render(){
  const photo=data.settings.heroImage;
  if(photo&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo))document.documentElement.style.setProperty('--property-photo','url("'+photo+'")');
  else document.documentElement.style.removeProperty('--property-photo');
- $('#brandmark').innerHTML='<svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><path d="M5 30V5h15c7 0 10 4 10 9 0 4-2 7-6 8l8 8h-9l-8-9h-3v9zm7-15h8c3 0 4-1 4-3s-1-3-4-3h-8z"/></svg>';$('#searchBtn').innerHTML=icon('search');
+ $('#searchBtn').innerHTML=icon('search');
  const top=['overview','units','tenants','leases','ledger'];
  $('#navigation').innerHTML=top.map(k=>'<button class="top-link '+(page===k||k==='ledger'&&['payments','expenses'].includes(page)?'active':'')+'" data-page="'+k+'">'+(k==='ledger'?'Finance':pages[k])+'</button>').join('');
  const rail=['overview','units','tenants','leases','maintenance'];
