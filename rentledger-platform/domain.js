@@ -1,5 +1,10 @@
 const collections=['units','tenants','leases','payments','expenses','maintenance'];
 function redactAudit(entry){
+ if(entry.collection==='maintenance'){
+  const redact=record=>record&&Object.fromEntries(Object.entries(record).map(([k,v])=>
+   [k,['technicianName','technicianPhone','technicianCompany'].includes(k)?'[redacted]':v]));
+  return {...entry,before:redact(entry.before),after:redact(entry.after)};
+ }
  if(entry.collection!=='tenants')return entry;
  const redact=record=>record&&Object.fromEntries(Object.entries(record).map(([k,v])=>[k,['id','name'].includes(k)?v:'[redacted]']));
  return {...entry,before:redact(entry.before),after:redact(entry.after)};
@@ -21,7 +26,7 @@ function validate(d){
  if(!d || !d.settings || typeof d.settings.name!=='string' || !d.settings.name.trim() || d.settings.name.length>120 || !['KES','USD','GBP','EUR','UGX','TZS','ZAR','NGN','GHS'].includes(d.settings.currency)) throw Error('Invalid settings');
  if(Object.keys(d.settings).some(k=>!['name','currency','heroImage'].includes(k)))throw Error('Unknown setting');
  if(d.settings.heroImage && (typeof d.settings.heroImage!=='string'||d.settings.heroImage.length>2500000||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.settings.heroImage)))throw Error('Invalid property photo');
- const fields={units:['name','type','rent','status'],tenants:['name','phone','email','address','contactPreference','documentType','documentNumber','verification','emergencyName','emergencyPhone','emergencyRelationship','occupation','employer','notes','occupantCount','vehicleCount','vehicles'],leases:['unitId','tenantId','start','end','rent','deposit','status','billingPolicy'],payments:['leaseId','amount','date','kind','period','method','reference'],expenses:['description','amount','date','category'],maintenance:['unitId','description','priority','date','status']};
+ const fields={units:['name','type','rent','status'],tenants:['name','phone','email','address','contactPreference','documentType','documentNumber','verification','emergencyName','emergencyPhone','emergencyRelationship','occupation','employer','notes','occupantCount','vehicleCount','vehicles'],leases:['unitId','tenantId','start','end','rent','deposit','status','billingPolicy'],payments:['leaseId','amount','date','kind','period','method','reference'],expenses:['description','amount','date','category'],maintenance:['unitId','description','priority','date','status','serviceType','technicianName','technicianPhone','technicianCompany','repairCost']};
  let count=0;
  for(const k of collections){
   if(!Array.isArray(d[k])||d[k].length>5000||(count+=d[k].length)>15000)throw Error('Too many or invalid '+k);
@@ -76,7 +81,12 @@ function validate(d){
   }
  }
  for(const e of d.expenses) if(!text(e.description)||!money(e.amount)||!date(e.date)) throw Error('Invalid expense');
- for(const m of d.maintenance) if(!has('units',m.unitId)||!text(m.description)||!date(m.date)||!['Open','In progress','Resolved'].includes(m.status)||!['Low','Medium','High'].includes(m.priority)) throw Error('Invalid maintenance request');
+ for(const m of d.maintenance){
+  if(!has('units',m.unitId)||!text(m.description)||!date(m.date)||!['Open','In progress','Resolved'].includes(m.status)||!['Low','Medium','High'].includes(m.priority))throw Error('Invalid maintenance request');
+  for(const key of ['serviceType','technicianName','technicianPhone','technicianCompany'])
+   if(m[key]!==undefined&&(typeof m[key]!=='string'||m[key].length>(key==='technicianPhone'?40:120)))throw Error('Invalid maintenance detail: '+key);
+  if(m.repairCost!==undefined&&!money(m.repairCost))throw Error('Invalid repair charge');
+ }
 }
 
 if(typeof module!=='undefined'&&module.exports)module.exports={collections,buildAudit,validate,redactAudit};

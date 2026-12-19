@@ -142,7 +142,7 @@ function ledger(){
  '<p class="sub" style="margin-top:14px">New leases use daily proration for partial months. Older leases retain their original full-month billing. Payments are allocated to their selected billing month. Credits remain in that month until you edit the allocation.</p>';
  $('#ledgerMonth').addEventListener('change',e=>{if(e.target.value){ledgerMonth=e.target.value;ledger()}});
 }
-const columns={units:['Unit','Type','Monthly rent','Status'],tenants:['Name','Phone','Email','Residents','Vehicles','Emergency contact','ID verification'],leases:['Unit','Tenant','Start','End','Rent','Status'],payments:['Date','Unit','Tenant','Type','Billing month','Amount','Method','Reference'],expenses:['Date','Description','Category','Amount'],maintenance:['Unit','Issue','Priority','Date','Status']};
+const columns={units:['Unit','Type','Monthly rent','Status'],tenants:['Name','Phone','Email','Residents','Vehicles','Emergency contact','ID verification'],leases:['Unit','Tenant','Start','End','Rent','Status'],payments:['Date','Unit','Tenant','Type','Billing month','Amount','Method','Reference'],expenses:['Date','Description','Category','Amount'],maintenance:['Unit','Issue','Service type','Repairer','Amount charged','Priority','Date','Status']};
 function cells(k,x){
  switch(k){
  case 'units':return ['<b>'+esc(x.name)+'</b>',esc(x.type),esc(money(x.rent)),badge(status(x))];
@@ -152,7 +152,9 @@ function cells(k,x){
  case 'leases':return [esc(unit(x.unitId)),esc(tenant(x.tenantId)),fmt(x.start),fmt(x.end),esc(money(x.rent)),badge(x.status)];
  case 'payments':{const l=lease(x.leaseId);return [fmt(x.date),esc(l?unit(l.unitId):'—'),esc(l?tenant(l.tenantId):'—'),esc(x.kind||'Rent'),esc((!x.kind||x.kind==='Rent')?(x.period||x.date.slice(0,7)):'—'),esc(money(x.amount)),esc(x.method||'—'),esc(x.reference||'—')]}
  case 'expenses':return [fmt(x.date),esc(x.description),esc(x.category),esc(money(x.amount))];
- case 'maintenance':return [esc(unit(x.unitId)),esc(x.description),esc(x.priority),fmt(x.date),badge(x.status)];
+case 'maintenance':return [esc(unit(x.unitId)),esc(x.description),esc(x.serviceType||'—'),
+ esc(x.technicianName||'—')+(x.technicianCompany?'<small class="tenant-plates">'+esc(x.technicianCompany)+'</small>':''),
+ x.repairCost===undefined?'—':esc(money(x.repairCost)),esc(x.priority),fmt(x.date),badge(x.status)];
  }
 }
 function records(){
@@ -198,7 +200,11 @@ const schemas={
  leases:[ref('unitId','Unit','units',x=>x.name),ref('tenantId','Tenant','tenants',x=>x.name),field('start','Start date','date'),field('end','End date','date'),field('rent','Monthly rent','number'),field('deposit','Deposit','number'),choices('status','Status',['Active','Pending','Ended'])],
  payments:[ref('leaseId','Lease','leases',x=>unit(x.unitId)+' · '+tenant(x.tenantId)),choices('kind','Payment type',['Rent','Deposit','Deposit refund']),field('period','Billing month for rent','month',{optional:true}),field('amount','Amount','number'),field('date','Payment date','date'),choices('method','Payment method',['M-Pesa','Bank transfer','Cash','Card','Other']),field('reference','Reference','text',{optional:true})],
  expenses:[field('description','Description'),choices('category','Category',['Cleaning','Utilities','Repairs','Security','Insurance','Taxes','Other']),field('amount','Amount','number'),field('date','Date','date')],
- maintenance:[ref('unitId','Unit','units',x=>x.name),field('description','Issue description'),choices('priority','Priority',['Low','Medium','High']),field('date','Reported date','date'),choices('status','Status',['Open','In progress','Resolved'])]
+maintenance:[ref('unitId','Unit','units',x=>x.name),field('description','Issue description'),
+ field('serviceType','Service type (e.g. plumbing or electrical)','text',{optional:true,maxLength:120}),
+ field('technicianName','Repairer name','text',{optional:true,maxLength:120}),field('technicianPhone','Repairer phone','tel',{optional:true,maxLength:40}),
+ field('technicianCompany','Repair company','text',{optional:true,maxLength:120}),field('repairCost','Amount charged','number',{optional:true}),
+ choices('priority','Priority',['Low','Medium','High']),field('date','Reported date','date'),choices('status','Status',['Open','In progress','Resolved'])]
 };
 function defaults(k){
  const d=new Date(),end=new Date(d.getFullYear()+1,d.getMonth(),d.getDate());
@@ -227,9 +233,10 @@ function openEditor(k,id=null,preset={}){
   const required=(!f.optional||(f.requiredNew&&!id))?'required':'';
   let control=f.type==='select'?'<select name="'+f.key+'" '+required+'><option value="">Select…</option>'+options.map(([v,t])=>'<option value="'+esc(v)+'" '+(v===value?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>':
    f.type==='textarea'?'<textarea name="'+f.key+'" rows="3">'+esc(value)+'</textarea>':
-   '<input name="'+f.key+'" type="'+f.type+'" value="'+esc(value)+'" '+required+(f.type==='number'?' min="'+(f.min??0)+'" step="'+(f.step??0.01)+'" '+(f.max!==undefined?'max="'+f.max+'"':''):'')+'>';
+   '<input name="'+f.key+'" type="'+f.type+'" value="'+esc(value)+'" '+required+(f.maxLength?' maxlength="'+f.maxLength+'"':'')+(f.type==='number'?' min="'+(f.min??0)+'" step="'+(f.step??0.01)+'" '+(f.max!==undefined?'max="'+f.max+'"':''):'')+'>';
   return '<label class="field">'+esc(f.label)+control+'</label>';
- }).join('')+(k==='tenants'?'<section class="vehicle-section"><h3>Vehicle details</h3><p class="sub">Add details for each known vehicle. The total count can include vehicles whose details are not yet recorded.</p><div id="vehicleRows">'+(record?.vehicles||[]).map(vehicleRow).join('')+'</div><button type="button" class="secondary" data-add-vehicle>Add vehicle</button></section>':'');
+ }).join('')+(k==='tenants'?'<section class="vehicle-section"><h3>Vehicle details</h3><p class="sub">Add details for each known vehicle. The total count can include vehicles whose details are not yet recorded.</p><div id="vehicleRows">'+(record?.vehicles||[]).map(vehicleRow).join('')+'</div><button type="button" class="secondary" data-add-vehicle>Add vehicle</button></section>':'')+
+ (k==='maintenance'?'<p class="sub">Record a paid repair separately in Expenses when appropriate. The amount here does not automatically create an expense.</p>':'');
  $('#formError').textContent='';$('#editor').showModal();
  if(k==='leases'){
   const unitSelect=$('[name="unitId"]');

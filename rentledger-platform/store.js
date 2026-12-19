@@ -124,7 +124,8 @@ function openStore(filename){
  function project(d,user){
   if(user.role==='admin')return d;
   if(user.role==='manager')return {...d,audit:d.audit.filter(a=>a.collection!=='accounts')};
-  return {...d,tenants:d.tenants.map(({id,name})=>({id,name})),audit:[]};
+  return {...d,tenants:d.tenants.map(({id,name})=>({id,name})),
+   maintenance:d.maintenance.map(({technicianName,technicianPhone,technicianCompany,...record})=>record),audit:[]};
  }
  function notify(key,kind,message){
   db.prepare('INSERT OR IGNORE INTO notifications VALUES(?,?,?,?,?)').run(crypto.randomUUID(),key,new Date().toISOString(),kind,message);
