@@ -7,12 +7,12 @@ body[data-view="overview"] .studio-frame{height:80vh;min-height:620px;max-height
 body[data-view="overview"] .studio-frame::before,body[data-view="overview"] .studio-frame::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
 body[data-view="overview"] .studio-frame::before{background:var(--property-photo) center 53%/cover;filter:sepia(.19) saturate(.86)}
 body[data-view="overview"] .studio-frame::after{background:linear-gradient(90deg,#f3e8d8f5 0%,#f2e7d6e8 15%,#eee0cbbd 30%,#eadbc275 41%,transparent 63%),linear-gradient(0deg,#30271b60,transparent 28%),linear-gradient(180deg,#e9ddca4d,transparent 23%)}
-.studio-header{height:76px;position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 3%;gap:16px}
+.studio-header{height:148px;position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 3%;gap:16px}
 body:not([data-view="overview"]) .studio-header{background:#e8dfd0;border-bottom:1px solid #d6caba}
-.studio-brand{display:flex;align-items:center;gap:10px;background:none;border:0;color:#272820;padding:0;font-size:11px;font-weight:750;letter-spacing:2.7px}
+.studio-brand{display:flex;align-items:center;gap:10px;background:none;border:0;color:#272820;padding:0;font-size:14px;font-weight:750;letter-spacing:2px}
 #brandmark{display:grid;place-items:center;width:34px;height:34px;color:#292c24}
 #brandmark svg{width:34px;height:34px;stroke-width:2.4}
-.studio-brand .brand-logo{display:block;width:48px;height:48px;object-fit:contain}
+.studio-brand .brand-logo{display:block;width:136px;height:136px;object-fit:contain}
 .top-nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:6px;background:#f7f1e5bf;border:1px solid #fff6;border-radius:100px;backdrop-filter:blur(18px)}
 .top-link{border:0;background:transparent;color:#39372e;font-size:13px;font-weight:550;padding:9px 15px;border-radius:50px;white-space:nowrap}
 .top-link:hover,.rail-link:hover{background:#dbd0be}
@@ -123,6 +123,23 @@ dialog{background:#f7f0e4}
  .featured-card{min-height:130px}.feature-photo{width:28%}.feature-body>strong{font-size:18px}.stat-card{min-height:85px;padding:12px}.manage-card{min-height:72px;display:grid;grid-template-columns:35px 1fr 25px;column-gap:8px;align-items:center}.manage-card strong br,.manage-card small{display:none}.manage-card i{position:static}.manage-icon{margin:0}
  body[data-view="overview"] .studio-frame::after{background:linear-gradient(110deg,#f3e8d8f5 0%,#f2e7d6c9 42%,#eadbc255 75%),linear-gradient(0deg,#30271b60,transparent 32%)}
  body:not([data-view="overview"]) .studio-content{margin-left:0;padding:18px 12px}
+}
+@media(min-width:851px) and (max-width:1100px){
+ .studio-header{height:120px}.studio-brand .brand-logo{width:108px;height:108px}
+ .studio-brand{font-size:12px}
+}
+@media(min-width:651px) and (max-width:1100px){
+ .top-nav{position:static;transform:none}
+}
+@media(min-width:951px) and (max-width:1050px){
+ .header-cta span{display:none}.header-cta{padding:3px}
+}
+@media(min-width:651px) and (max-width:850px){
+ .studio-header{height:106px}.studio-brand .brand-logo{width:96px;height:96px}
+}
+@media(max-width:650px){
+ .studio-brand .brand-logo{width:88px;height:88px}
+ .studio-brand span:last-child{font-size:12px}
 }
 /* Keep overview content in flow as the viewport or property name changes. */
 body[data-view="overview"] .studio-frame{
