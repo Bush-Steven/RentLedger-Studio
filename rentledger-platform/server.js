@@ -11,6 +11,7 @@ const staticFiles=new Map([
  ['/style.css','style.css'],['/studio.css','studio.css'],['/hero.jpg','hero.jpg'],
  ['/rentledger-logo.png','rentledger-logo.png'],
  ['/logo-motion.css','logo-motion.css'],
+ ['/buchi-letters.png','buchi-letters.png'],
  ['/login','login.html'],['/login.html','login.html'],['/login.css','login.css'],['/login.js','login.js']
  ,['/agreements.js','agreements.js'],['/agreement.css','agreement.css'],['/agreement-terms.js','agreement-terms.js']
  ,['/shared-agreement','shared-agreement.html'],['/shared-agreement.js','shared-agreement.js']

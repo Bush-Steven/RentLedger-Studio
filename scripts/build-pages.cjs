@@ -12,6 +12,7 @@ write('agreement.js',read(path.join(root,'rentledger-platform','agreement.js')))
 for(const name of ['pages-local-api.js','pages-platform.js','pages-share.js'])write(name,read(path.join(__dirname,name)));
 fs.copyFileSync(path.join(pub,'hero.jpg'),path.join(assets,'hero.jpg'));
 fs.copyFileSync(path.join(pub,'rentledger-logo.png'),path.join(assets,'rentledger-logo.png'));
+fs.copyFileSync(path.join(pub,'buchi-letters.png'),path.join(assets,'buchi-letters.png'));
 let app=read(path.join(pub,'app.js'));
 const begin=app.indexOf('function exportBackup(){'),end=app.indexOf("document.addEventListener('click',async e=>{",begin);
 if(begin<0||end<0)throw Error('Workspace export hooks changed');
